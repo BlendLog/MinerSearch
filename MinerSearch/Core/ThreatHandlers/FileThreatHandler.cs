@@ -99,7 +99,7 @@ namespace MSearch.Core.ThreatHandlers
 
             try
             {
-                Utils.AddToQuarantine(path);
+                Utils.AddToQuarantine(path, quiet: true);
                 if (!File.Exists(path))
                 {
                     decision.ActionType = ScanActionType.Quarantine;

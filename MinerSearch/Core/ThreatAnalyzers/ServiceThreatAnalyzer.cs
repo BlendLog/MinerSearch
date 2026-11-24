@@ -628,6 +628,7 @@ namespace MSearch.Core.ThreatAnalyzers
             else if (!file.IsValidSignature)
             {
                 file.ShouldMoveFileToQuarantine = true;
+                file.AllowRebootDeleteOnQuarantineFailure = true;
             }
         }
     }

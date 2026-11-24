@@ -287,7 +287,7 @@ namespace MSearch
             return false;
         }
 
-        internal static void AddToQuarantine(string sourceFilePath, string note = "", bool deleteFromSource = true)
+        internal static void AddToQuarantine(string sourceFilePath, string note = "", bool deleteFromSource = true, bool quiet = false)
         {
             if (!File.Exists(sourceFilePath))
                 return;
@@ -313,8 +313,10 @@ namespace MSearch
                 }
                 else if (!saved)
                 {
-                    // Снимок не сохранён (файл залочен/недоступен) — удаление отменено (data-loss guard)
-                    AppConfig.GetInstance.LL.LogWarnMediumMessage("_QuarantineSaveFailed", sourceFilePath);
+                    if (!quiet)
+                    {
+                        AppConfig.GetInstance.LL.LogWarnMediumMessage("_QuarantineSaveFailed", sourceFilePath);
+                    }
                 }
             }
             catch (Exception e) when (e.HResult.Equals(unchecked((int)0x800700E1)))

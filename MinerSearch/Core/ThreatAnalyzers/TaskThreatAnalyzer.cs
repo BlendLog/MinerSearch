@@ -1490,6 +1490,7 @@ namespace MSearch.Core.ThreatAnalyzers
             else if (!file.IsValidSignature)
             {
                 file.ShouldMoveFileToQuarantine = true;
+                file.AllowRebootDeleteOnQuarantineFailure = true;
             }
             // Если файл подписан — не трогаем его (это может быть системный файл)
         }
