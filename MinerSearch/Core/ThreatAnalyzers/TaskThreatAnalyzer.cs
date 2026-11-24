@@ -17,7 +17,7 @@ namespace MSearch.Core.ThreatAnalyzers
     {
         public ThreatObjectKind Kind => ThreatObjectKind.ScheduledTask;
         readonly IFileContentAnalyzer _fileAnalyzer;
-        readonly PowerShellScriptInspector _scriptInspector;
+        readonly PowerShellScriptAnalyzer _scriptInspector;
         FileContentAnalysisResult _analysisResult = FileContentAnalysisResult.Error();
         private CancellationToken _token;
 
@@ -45,10 +45,10 @@ namespace MSearch.Core.ThreatAnalyzers
         private static readonly object _masqueradeLock = new object();
 
 
-        public TaskThreatAnalyzer(IFileContentAnalyzer fileAnalyzer, PowerShellScriptInspector scriptInspector = null)
+        public TaskThreatAnalyzer(IFileContentAnalyzer fileAnalyzer, PowerShellScriptAnalyzer scriptInspector = null)
         {
             _fileAnalyzer = fileAnalyzer;
-            _scriptInspector = scriptInspector ?? new PowerShellScriptInspector();
+            _scriptInspector = scriptInspector ?? new PowerShellScriptAnalyzer();
         }
 
         private static bool _headerLogged = false;

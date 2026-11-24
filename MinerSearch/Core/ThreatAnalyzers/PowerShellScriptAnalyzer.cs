@@ -7,7 +7,7 @@ using System.Threading;
 
 namespace MSearch.Core.ThreatAnalyzers
 {
-    public sealed class PowerShellScriptInspector
+    public sealed class PowerShellScriptAnalyzer
     {
         private const int MaxScriptChars = 256 * 1024;
         private const int MaliciousThreshold = 7;
