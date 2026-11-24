@@ -188,7 +188,7 @@ namespace MSearch.Core.ThreatAnalyzers
             catch (Exception e) when (e.HResult.Equals(unchecked((int)0x800700E1)))
             {
                 fileThreat.IsLockedByAntivirus = true;
-                AppConfig.GetInstance.LL.LogCautionMessage("_ErrorLockedByWD", fileThreat.FilePath);
+                AppConfig.GetInstance.LL.LogWarnMessage("_ErrorLockedByWD", fileThreat.FilePath);
                 return FileContentAnalysisResult.LockedByAv();
             }
             catch (Exception e) when (FileChecker.IsSharingViolation(e))

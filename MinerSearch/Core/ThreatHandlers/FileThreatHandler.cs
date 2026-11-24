@@ -29,7 +29,7 @@ namespace MSearch.Core.ThreatHandlers
             {
                 decision.ActionType = ScanActionType.LockedByAntivirus;
                 if (phase == CleanupPhase.Finalize)
-                    AppConfig.GetInstance.LL.LogCautionMessage("_ErrorLockedByWD", path);
+                    AppConfig.GetInstance.LL.LogWarnMessage("_ErrorLockedByWD", path);
                 return ApplyResult.LockedByAntivirus;
             }
 
@@ -82,7 +82,7 @@ namespace MSearch.Core.ThreatHandlers
 
             decision.ActionType = ScanActionType.LockedByAntivirus;
             if (log)
-                AppConfig.GetInstance.LL.LogCautionMessage("_ErrorLockedByWD", path);
+                AppConfig.GetInstance.LL.LogWarnMessage("_ErrorLockedByWD", path);
             return true;
         }
 

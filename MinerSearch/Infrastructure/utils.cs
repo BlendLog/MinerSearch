@@ -321,7 +321,7 @@ namespace MSearch
             }
             catch (Exception e) when (e.HResult.Equals(unchecked((int)0x800700E1)))
             {
-                AppConfig.GetInstance.LL.LogCautionMessage("_ErrorLockedByWD", sourceFilePath);
+                AppConfig.GetInstance.LL.LogWarnMessage("_ErrorLockedByWD", sourceFilePath);
 
             }
             catch (Exception e) when (FileChecker.IsSharingViolation(e))
@@ -1123,7 +1123,7 @@ namespace MSearch
                 }
                 else if (totalThreads > 0)
                 {
-                    AppConfig.GetInstance.LL.LogWarnMediumMessage("_ProcessSuspendedPartially", $"{process.ProcessName}.exe, PID: {process.Id}");
+                    AppConfig.GetInstance.LL.LogWarnMessage("_ProcessSuspendedPartially", $"{process.ProcessName}.exe, PID: {process.Id}");
                 }
 
                 process.Close();
@@ -2402,7 +2402,7 @@ namespace MSearch
             catch (IOException ioex) { AppConfig.GetInstance.LL.LogErrorMessage("_ErrorCannotProceed", ioex, path, "_ObjectType_File"); }
             catch (Exception e) when (e.HResult.Equals(unchecked((int)0x800700E1)))
             {
-                AppConfig.GetInstance.LL.LogCautionMessage("_ErrorLockedByWD", path);
+                AppConfig.GetInstance.LL.LogWarnMessage("_ErrorLockedByWD", path);
 
             }
             catch (Exception ex)
@@ -2438,7 +2438,7 @@ namespace MSearch
             catch (IOException ioex) { AppConfig.GetInstance.LL.LogErrorMessage("_ErrorCannotProceed", ioex, path, "_ObjectType_Directory"); }
             catch (Exception e) when (e.HResult.Equals(unchecked((int)0x800700E1)))
             {
-                AppConfig.GetInstance.LL.LogCautionMessage("_ErrorLockedByWD", path);
+                AppConfig.GetInstance.LL.LogWarnMessage("_ErrorLockedByWD", path);
 
             }
             catch (Exception ex)

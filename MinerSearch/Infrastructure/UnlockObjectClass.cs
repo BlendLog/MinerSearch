@@ -266,7 +266,7 @@ namespace MSearch
             }
             catch (Exception ex) when (ex.HResult.Equals(unchecked((int)0x800700E1)) || ex.HResult.Equals(0xE1))
             {
-                AppConfig.GetInstance.LL.LogWarnMediumMessage("_ErrorLockedByWD", path);
+                AppConfig.GetInstance.LL.LogWarnMessage("_ErrorLockedByWD", path);
                 return true;
             }
             catch (Exception ex)
@@ -564,7 +564,7 @@ namespace MSearch
             }
             catch (Exception e) when (e.HResult.Equals(unchecked((int)0x800700E1)))
             {
-                AppConfig.GetInstance.LL.LogCautionMessage("_ErrorLockedByWD", filePath);
+                AppConfig.GetInstance.LL.LogWarnMessage("_ErrorLockedByWD", filePath);
             }
             catch (Exception)
             {
@@ -593,7 +593,7 @@ namespace MSearch
             }
             catch (Exception e) when (e.HResult.Equals(unchecked((int)0x800700E1)))
             {
-                AppConfig.GetInstance.LL.LogCautionMessage("_ErrorLockedByWD", filePath);
+                AppConfig.GetInstance.LL.LogWarnMessage("_ErrorLockedByWD", filePath);
             }
             catch (Exception e) when (e.HResult.Equals(unchecked((int)0x80070057)) ||
                                       e.HResult.Equals(unchecked((int)0x80131509)))
@@ -617,7 +617,7 @@ namespace MSearch
             }
             catch (Exception e) when (e.HResult.Equals(unchecked((int)0x800700E1)))
             {
-                AppConfig.GetInstance.LL.LogCautionMessage("_ErrorLockedByWD", filePath);
+                AppConfig.GetInstance.LL.LogWarnMessage("_ErrorLockedByWD", filePath);
             }
             catch (Exception)
             {
@@ -646,7 +646,7 @@ namespace MSearch
             catch (FileNotFoundException) { }
             catch (Exception e) when (e.HResult.Equals(unchecked((int)0x800700E1)))
             {
-                AppConfig.GetInstance.LL.LogCautionMessage("_ErrorLockedByWD", filePath);
+                AppConfig.GetInstance.LL.LogWarnMessage("_ErrorLockedByWD", filePath);
             }
             catch (Exception e)
             {
