@@ -443,6 +443,7 @@ namespace DBase
 		@"\\?\" + Drive.Letter + Bfs.Create("26MOK/DroS3cpOpWBQxtgSNcmwtSOJLmJ7fVSTOQzpM=", "0N9389TcPJCwZBaAHzAIn6jpgNiozqi2dTVxOxy22vI=", "A6LMWTyHEiEzkyMdkm/OFg=="), //:\ProgramData\WavePad
 		@"\\?\" + Drive.Letter + Bfs.Create("nkORNfXq87Hrsy5RjdeFpHUnFT5tUJvr+Ov6dVSDNgUA1gN/NoCOlim0hbcgtVn6", "Q/XXVQQNBw6CtiVp7hXL+WVsjTttbwqkmakKpUR6s8U=", "YABsVWt3RJMCWgVNe+csQA=="), //:\ProgramData\Windows Tasks Service
 		@"\\?\" + Drive.Letter + Bfs.Create("dPd4JDuAssSkS3J5OdYvO4KNnFnrIM3lMUbWH/FljLc=", "D09LsdRyFjMQHp/VYn1tz1x7X2+8x8O58OVgAuLw5KE=", "KVXTBdrsz1o4BStDc3M1Fg=="), //:\ProgramData\WindowsTask
+		@"\\?\" + Drive.Letter + Bfs.Create("5chUsJu9bggNXoKfUHb3FV8+bI8L61DoTu2ULbToXAg=", "PKiwia4WQdgFleY58Lg4CGJBsSVWCwGdWv78t8D1la4=", "w6LTH0mBQ3Ln51lKyio8+w=="), //:\ProgramData\MicrosoftDrive
 		@"\\?\" + Drive.Letter + Bfs.Create("CuexNokmdPiec3V69ihSJUhmnOzgzvafIbZoZffhBG8=", "HSK/egQBtWu986M3GJ7RbsZCpnOqhiBpDcSyG32jvE0=", "+CLK/vhj4pWGPqvlDuhvyw=="), //:\ProgramData\Google\Chrome
 		@"\\?\" + Drive.Letter + Bfs.Create("Su/gshNm4fpTtSJckMEelnAIhUXF0RPTw/N+MtUoQS5gC57UWFiJ9J9VMBy5uCT1", "yybP5onT5M0ZRpxQnUcCSaKNAw4hXawQSU6s0ZmdgfA=", "Z0uSE8R8zfSM/kET3IbLBQ=="), //:\ProgramData\DiagnosisSync\current
 		@"\\?\" + Drive.Letter + Bfs.Create("1JxiD/G4YYK2DZW9EwpPonN5/wGg6bk047R54UOZ7JQ=", "e1qR/L1+i0/YcfZvlTmV1iY8DAV7VX3PYdEGN52Q+gg=", "Its7N4kRCNGQHp55zyok6Q=="), //:\Program Files\Google\Libs
