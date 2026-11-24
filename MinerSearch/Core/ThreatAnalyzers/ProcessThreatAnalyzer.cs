@@ -404,7 +404,11 @@ namespace MSearch.Core.ThreatAnalyzers
 
             if (scanType == ScanObjectType.Malware)
             {
-                AppConfig.GetInstance.LL.LogCautionMessage("_ProcessFound", ProcessManager.GetLocalizedRiskLevel(riskLevel));
+                string processImage = proc.FileProcess.FilePath;
+                string processSubject = ProcessManager.GetLocalizedRiskLevel(riskLevel);
+                if (!string.IsNullOrEmpty(processImage))
+                    processSubject = processSubject + " | " + processImage;
+                AppConfig.GetInstance.LL.LogCautionMessage("_ProcessFound", processSubject);
 
                 if (proc.FileProcess.ShouldDeleteFile)
                 {
