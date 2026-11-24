@@ -220,11 +220,15 @@ namespace MSearch.Core.ThreatAnalyzers
             }
             catch { }
 
-            if (hasMaliciousSddl)
+            if (hasMaliciousSddl && (HasSuspiciousSddlImage(svc, normalized) || hasKnownMaliciousPath))
             {
                 AppConfig.GetInstance.LL.LogCautionMessage("_Found", $"{svc.ServiceName} {svc.ServicePath}");
                 risk += 3;
                 isMalicious = true;
+            }
+            else if (hasMaliciousSddl)
+            {
+                AppConfig.GetInstance.LL.LogWarnMessage("_ServiceSuspiciousSddl", svc.ServiceName);
             }
 
             if (svc.LinkedServiceFile != null)
@@ -448,6 +452,28 @@ namespace MSearch.Core.ThreatAnalyzers
 
             int space = raw.IndexOf(' ');
             return space > 0 ? raw.Substring(0, space) : raw;
+        }
+
+        private static bool HasSuspiciousSddlImage(ServiceThreatObject svc, string normalized)
+        {
+            string rawPath = svc.ServicePathWithArgs ?? string.Empty;
+            string imageToken = GetRawImagePathToken(svc);
+
+            if (!string.IsNullOrEmpty(imageToken) && HasNtNamespacePrefix(imageToken))
+                return true;
+
+            if (rawPath.IndexOf(@"..\", StringComparison.OrdinalIgnoreCase) >= 0)
+                return true;
+
+            return !string.IsNullOrEmpty(normalized) &&
+                   normalized.Contains(MSData.GetInstance.consts[MSKeys.ServiceCmdStart]);
+        }
+
+        private static bool HasNtNamespacePrefix(string path)
+        {
+            return path.StartsWith(@"\\?\", StringComparison.Ordinal) ||
+                   path.StartsWith(@"\??\", StringComparison.Ordinal) ||
+                   path.StartsWith(@"\\.\", StringComparison.Ordinal);
         }
 
         private static bool IsKnownUnsignedServiceDll(string serviceDll)

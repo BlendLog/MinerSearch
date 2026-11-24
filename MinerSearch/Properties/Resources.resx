@@ -698,6 +698,12 @@ Press any key to continue...</value>
   <data name="_ServiceSuspiciousImagePath_EN" xml:space="preserve">
     <value>Suspicious service image:</value>
   </data>
+  <data name="_ServiceSuspiciousSddl_RU" xml:space="preserve">
+    <value>Служба с нестандартным SDDL:</value>
+  </data>
+  <data name="_ServiceSuspiciousSddl_EN" xml:space="preserve">
+    <value>Service with a non-standard SDDL:</value>
+  </data>
   <data name="_TotalNeutralizedThreats_RU" xml:space="preserve">
     <value>Устранено угроз:</value>
   </data>

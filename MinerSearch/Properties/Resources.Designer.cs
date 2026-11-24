@@ -6607,6 +6607,24 @@ namespace MSearch.Properties {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Служба с нестандартным SDDL:.
+        /// </summary>
+        internal static string _ServiceSuspiciousSddl_RU {
+            get {
+                return ResourceManager.GetString("_ServiceSuspiciousSddl_RU", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Service with a non-standard SDDL:.
+        /// </summary>
+        internal static string _ServiceSuspiciousSddl_EN {
+            get {
+                return ResourceManager.GetString("_ServiceSuspiciousSddl_EN", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Auto-accept unknown threats.
         /// </summary>
         internal static string _Settings_AutoAccept_EN {
