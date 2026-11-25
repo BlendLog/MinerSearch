@@ -7757,6 +7757,24 @@ namespace MSearch.Properties {
                 return ResourceManager.GetString("_WarnResetAttributes_RU", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Задачи удалены напрямую из кэша планировщика заданий. При ошибках оснастки или Get-ScheduledTask перезапустите службу планировщика или перезагрузите систему.
+        /// </summary>
+        internal static string _WarnTaskCacheStale_RU {
+            get {
+                return ResourceManager.GetString("_WarnTaskCacheStale_RU", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Tasks were removed directly from the Task Scheduler cache. If the snap-in or Get-ScheduledTask reports errors, restart the scheduler service or reboot.
+        /// </summary>
+        internal static string _WarnTaskCacheStale_EN {
+            get {
+                return ResourceManager.GetString("_WarnTaskCacheStale_EN", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Ищет локализованную строку, похожую на Watchdog process.

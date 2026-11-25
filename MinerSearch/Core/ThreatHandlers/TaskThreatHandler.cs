@@ -14,6 +14,8 @@ namespace MSearch.Core.ThreatHandlers
     {
         public ThreatObjectKind Kind => ThreatObjectKind.ScheduledTask;
 
+        private bool _taskCacheWarningLogged;
+
         public ApplyResult Apply(ThreatDecision decision, CleanupPhase phase, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
@@ -61,6 +63,11 @@ namespace MSearch.Core.ThreatHandlers
                             : "_Malic1ousTask";
                         string actionRes = taskThreat.ActionQuarantineTask ? "_MovedToQuarantine" : "_Deleted";
                         AppConfig.GetInstance.LL.LogSuccessMessage(reason, $"{taskThreat.Info.Path}\\{taskThreat.Info.Name}", actionRes);
+                        if (!_taskCacheWarningLogged)
+                        {
+                            _taskCacheWarningLogged = true;
+                            AppConfig.GetInstance.LL.LogWarnMessage("_WarnTaskCacheStale");
+                        }
                         decision.ActionType = ScanActionType.Deleted;
                         return ApplyResult.Success;
                     }

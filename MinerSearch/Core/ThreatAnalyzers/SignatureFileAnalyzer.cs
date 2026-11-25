@@ -374,7 +374,6 @@ namespace MSearch.Core.ThreatAnalyzers
                 }
             });
 
-            Console.WriteLine();
             string completeMessage = AppConfig.GetInstance.LL.GetLocalizedString("_SignatureScanComplete");
             Logger.WriteLog($"[#] {completeMessage}", ConsoleColor.White, true);
 

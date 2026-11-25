@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Globalization;
 using System.Net.Http;
 
 namespace netlib
@@ -26,19 +25,35 @@ namespace netlib
 
         public static bool IsLatestVersion(string currentVersion, string latestVersion)
         {
-            if (currentVersion.Length > latestVersion.Length)
+            int[] current = ParseVersion(currentVersion);
+            int[] latest = ParseVersion(latestVersion);
+
+            int length = Math.Max(current.Length, latest.Length);
+            for (int i = 0; i < length; i++)
             {
-                latestVersion += "0";
-            }
-            else if (currentVersion.Length < latestVersion.Length)
-            {
-                currentVersion += "0";
+                int c = i < current.Length ? current[i] : 0;
+                int l = i < latest.Length ? latest[i] : 0;
+                if (c != l)
+                    return c > l;
             }
 
-            double currentVersionAsDouble = double.Parse(currentVersion + "0", CultureInfo.InvariantCulture);
-            double latestVersionAsDouble = double.Parse(latestVersion + "0", CultureInfo.InvariantCulture);
+            return true;
+        }
 
-            return currentVersionAsDouble >= latestVersionAsDouble;
+        private static int[] ParseVersion(string version)
+        {
+            if (string.IsNullOrWhiteSpace(version))
+                return new int[0];
+
+            string[] parts = version.Trim().TrimStart('v', 'V').Split('.');
+            int[] result = new int[parts.Length];
+            for (int i = 0; i < parts.Length; i++)
+            {
+                int value;
+                result[i] = int.TryParse(parts[i], out value) && value >= 0 ? value : 0;
+            }
+
+            return result;
         }
     }
 }

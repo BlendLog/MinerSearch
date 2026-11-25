@@ -383,9 +383,10 @@ namespace MSearch
         static int IsNewVersionAvailable()
         {
             string latest = UpdateChecker.GetLatestVersion(_versionEndpoint).Trim();
-            string current = AppConfig.GetInstance.CurrentVersion.Replace(".", "");
+            string current = AppConfig.GetInstance.CurrentVersion;
+            string latestVersion = latest.StartsWith("v") || latest.StartsWith("V") ? latest.Substring(1) : latest;
 
-            if (!UpdateChecker.IsLatestVersion(current, latest.StartsWith("v") ? latest.Substring(1).Replace(".", "") : latest.Replace(".", "")))
+            if (!UpdateChecker.IsLatestVersion(current, latestVersion))
             {
                 if (!LaunchOptions.GetInstance.UseConsoleUi)
                 {

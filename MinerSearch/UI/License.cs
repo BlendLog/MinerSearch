@@ -67,13 +67,7 @@ namespace MSearch
 
         private void Exit_btn_Click(object sender, EventArgs e)
         {
-            if (ViewMode)
-            {
-                Close();
-                return;
-            }
-
-            Environment.Exit(0);
+            Close();
         }
 
         private void Accept_btn_Click(object sender, EventArgs e)
@@ -99,13 +93,7 @@ namespace MSearch
 
         private void button1_Click(object sender, EventArgs e)
         {
-            if (ViewMode)
-            {
-                Close();
-                return;
-            }
-
-            Environment.Exit(0);
+            Close();
         }
 
         private static string L(string key)
