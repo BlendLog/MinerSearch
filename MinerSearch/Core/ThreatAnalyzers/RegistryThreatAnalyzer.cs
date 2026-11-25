@@ -9,6 +9,7 @@ using System.IO;
 using System.Linq;
 using System.ServiceProcess;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 
 namespace MSearch.Core.ThreatAnalyzers
@@ -38,6 +39,10 @@ namespace MSearch.Core.ThreatAnalyzers
 
         // Mapping: подраздел (из KeyPath) → default_value для App Paths, помеченных на удаление
         private static readonly Dictionary<string, string> _appPathsMarked = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        private static readonly Regex EncodedCommandRegex = new Regex(
+            MSData.GetInstance.regexPatterns[MSKeys.EncodedCommand],
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         private void LogSectionHeader(string sectionName)
         {
@@ -488,6 +493,11 @@ namespace MSearch.Core.ThreatAnalyzers
             {
                 string val = reg.ValueData;
 
+                bool hasShellWrapper = MSData.ContainsAnyMarker(val, MSData.GetInstance.markerSets[MSKeys.ShellWrapperMarkers]);
+                bool hasEncodedPowerShell = hasShellWrapper &&
+                    (EncodedCommandRegex.IsMatch(val) ||
+                     MSData.ContainsAnyMarker(val, MSData.GetInstance.markerSets[MSKeys.PowerShellHiddenMarkers]));
+
                 bool hasMinerCli = false;
                 foreach (string minerMarker in MSData.GetInstance.badArgStrings)
                 {
@@ -501,6 +511,7 @@ namespace MSearch.Core.ThreatAnalyzers
                 }
 
                 if (hasMinerCli ||
+                    hasEncodedPowerShell ||
                     val.IndexOf(MSData.GetInstance.SysFileName[39], StringComparison.OrdinalIgnoreCase) >= 0 ||
                     MSData.ContainsAnyMarker(val, MSData.GetInstance.markerSets[MSKeys.ScriptMarkers]))
                 {
