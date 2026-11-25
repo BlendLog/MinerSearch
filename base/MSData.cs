@@ -1569,13 +1569,16 @@ namespace DBase
             AddObfPath(obfStr1, new StringBuilder("Lo").Append("ca").Append("lA").Append("pp").Append("Da").Append("ta").ToString(), false, "P?rograms".Replace("?", ""), "Com?mon".Replace("?", ""), "One?DriveC?l?oud".Replace("?", ""));
             AddObfPath(obfStr1, new StringBuilder("Lo").Append("ca").Append("lA").Append("pp").Append("Da").Append("ta").ToString(), false, "Mic?rosoft".Replace("?", ""), "W?in?do?ws".Replace("?", ""), "Upd?ate".Replace("?", ""));
             AddObfPath(obfStr1, new StringBuilder("Lo").Append("ca").Append("lA").Append("pp").Append("Da").Append("ta").ToString(), false, "Microsof?t".Replace("?", ""), "Win?do?ws".Replace("?", ""), "SecurityHea?l?t?h".Replace("?", ""));
+            AddObfPath(obfStr1, new StringBuilder("Lo").Append("ca").Append("lA").Append("pp").Append("Da").Append("ta").ToString(), false, "Update?He?l?per".Replace("?", ""));
             AddObfPath(obfStr1, "AppData", false, "sys?fil?es".Replace("?", ""));
             AddObfPath(obfStr1, "AppData", false, "Drivers?Update".Replace("?", ""));
             AddObfPath(obfStr1, "AppData", false, "Mic?ro?soft".Replace("?", ""), "Libs".Replace("?", ""));
             AddObfPath(obfStr1, "AppData", false, "M?icro?sof?t".Replace("?", ""), "Syst?e?mData".Replace("?", ""));
             AddObfPath(obfStr1, "AppData", false, "W?indowsHe?l?per".Replace("?", ""));
+            AddObfPath(obfStr1, "windir", false, "Temp".Replace("?", ""), "Ed?geC?o?re".Replace("?", ""));
             AddObfPath(obfStr2, new StringBuilder("Lo").Append("ca").Append("lA").Append("pp").Append("Da").Append("ta").ToString(), false, "clienthelper-up?d?ater".Replace("?", ""), "i?ns?talle?r.exe".Replace("?", ""));
             AddObfPath(obfStr2, new StringBuilder("Lo").Append("ca").Append("lA").Append("pp").Append("Da").Append("ta").ToString(), false, "torr?e?ntpro-updater".Replace("?", ""), "install?er.exe".Replace("?", ""));
+            AddObfPath(obfStr2, new StringBuilder("Lo").Append("ca").Append("lA").Append("pp").Append("Da").Append("ta").ToString(), false, "U?p?dateHelper".Replace("?", ""), "Update?He?lpe?r.exe".Replace("?", ""));
             AddObfPath(obfStr2, new StringBuilder("Lo").Append("ca").Append("lA").Append("pp").Append("Da").Append("ta").ToString(), false, "Pro?g?ra?ms".Replace("?", ""), "Commo?n".Replace("?", ""), "OneDr?iveCloud".Replace("?", ""), "ta?skhostw.exe".Replace("?", ""));
             AddObfPath(obfStr2, new StringBuilder("Lo").Append("ca").Append("lA").Append("pp").Append("Da").Append("ta").ToString(), false, "Pro?gr?ams".Replace("?", ""), "HighSto?ne".Replace("?", ""), "Hig?hSto?ne.exe".Replace("?", ""));
             AddObfPath(obfStr2, new StringBuilder("Lo").Append("ca").Append("lA").Append("pp").Append("Da").Append("ta").ToString(), false, "M?icroso?ft".Replace("?", ""), "Edge".Replace("?", ""), "Sy?stem".Replace("?", ""), "upda?te.exe".Replace("?", ""));
@@ -1603,6 +1606,7 @@ namespace DBase
             AddObfPath(obfStr4, "AppData", false, "span".Replace("?", ""), "k?eyword?s.exe".Replace("?", ""));
             AddObfPath(exeForbiddenDirs, new StringBuilder("Lo").Append("ca").Append("lA").Append("pp").Append("Da").Append("ta").ToString(), false, "M?icrosoft".Replace("?", ""), "Windo?ws".Replace("?", ""), "C?aches".Replace("?", ""));
             AddObfPath(exeForbiddenDirs, new StringBuilder("Lo").Append("ca").Append("lA").Append("pp").Append("Da").Append("ta").ToString(), false, "Mic?r?o?soft".Replace("?", ""), "Windo?ws".Replace("?", ""), "INetCook?ies".Replace("?", ""));
+            AddObfPath(exeForbiddenDirs, "AppData", false, "Mi?cros?oft".Replace("?", ""), "Wi?ndo?ws".Replace("?", ""), "Cache?s".Replace("?", ""));
             AddObfPath(exeForbiddenDirs, "ProgramData", false, "Micros?oft".Replace("?", ""), "Win?d?ows".Replace("?", ""), "Ca?che?s".Replace("?", ""));
 
             AddObfPath(aclResetForbiddenDirs, "windir", false, "Sy?stem3?2".Replace("?", ""));
