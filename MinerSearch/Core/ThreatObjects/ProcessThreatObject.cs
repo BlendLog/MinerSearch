@@ -23,6 +23,12 @@ namespace MSearch.Core.ThreatObjects
         public bool IsProcessHollowed { get; internal set; }
         public bool WasSuspended { get; internal set; }
 
+        /// <summary>
+        /// Образ процесса не прочитан (MainModule недоступен: PPL/access denied).
+        /// Отличается от удалённого образа: там путь известен, здесь — нет.
+        /// </summary>
+        public bool ImageUnavailable { get; internal set; }
+
         public FileThreatObject FileProcess { get; }
 
         public ProcessThreatObject(

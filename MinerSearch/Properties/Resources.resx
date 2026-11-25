@@ -343,6 +343,9 @@ Before proceeding, you must read the license agreement (eula.rtf or a copy of it
   <data name="_WarnTaskCacheStale_RU" xml:space="preserve">
     <value>Задачи удалены напрямую из кэша планировщика заданий. При ошибках оснастки или Get-ScheduledTask перезапустите службу планировщика или перезагрузите систему</value>
   </data>
+  <data name="_WarnProcessImageUnreadable_RU" xml:space="preserve">
+    <value>Не удалось прочитать образ процесса</value>
+  </data>
   <data name="_CertActionUnknown_EN" xml:space="preserve">
     <value>The trust verification action specified is not supported by the specified trust provider</value>
   </data>
@@ -1924,6 +1927,9 @@ Click \b Exit\b0  to exit.\par
   </data>
   <data name="_WarnResetAttributes_EN" xml:space="preserve">
     <value>Failed to reset file attributes</value>
+  </data>
+  <data name="_WarnProcessImageUnreadable_EN" xml:space="preserve">
+    <value>Could not read the process image</value>
   </data>
   <data name="_WarnTaskCacheStale_EN" xml:space="preserve">
     <value>Tasks were removed directly from the Task Scheduler cache. If the snap-in or Get-ScheduledTask reports errors, restart the scheduler service or reboot</value>

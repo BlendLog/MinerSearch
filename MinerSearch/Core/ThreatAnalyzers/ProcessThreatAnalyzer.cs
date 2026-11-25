@@ -56,9 +56,14 @@ namespace MSearch.Core.ThreatAnalyzers
 
             FileChecker.LogUnsignedSha1(proc.FileProcess);
 
+            if (proc.ImageUnavailable)
+            {
+                AppConfig.GetInstance.LL.LogWarnMessage("_WarnProcessImageUnreadable", $"{proc.ProcessName} - PID: {proc.ProcessId}");
+            }
+
             int riskLevel = 0;
 
-            if (!proc.FileProcess.IsValidSignature)
+            if (!proc.ImageUnavailable && !proc.FileProcess.IsValidSignature)
             {
                 riskLevel += 1;
             }
@@ -89,7 +94,7 @@ namespace MSearch.Core.ThreatAnalyzers
                 }
             }
 
-            if (!File.Exists(proc.FileProcess.FilePath))
+            if (!proc.ImageUnavailable && !File.Exists(proc.FileProcess.FilePath))
             {
                 riskLevel += 1;
             }
@@ -218,14 +223,14 @@ namespace MSearch.Core.ThreatAnalyzers
 
             string fullPath = proc.FileProcess.FilePath;
             string appData = FileSystemManager.NormalizeExtendedPath(Environment.GetEnvironmentVariable("AppData")) ?? "";
-            if (!proc.FileProcess.IsValidSignature && !string.IsNullOrEmpty(appData) && fullPath.StartsWith(appData, StringComparison.OrdinalIgnoreCase) && string.IsNullOrEmpty(Path.GetExtension(fullPath)))
+            if (!proc.ImageUnavailable && !proc.FileProcess.IsValidSignature && !string.IsNullOrEmpty(appData) && fullPath.StartsWith(appData, StringComparison.OrdinalIgnoreCase) && string.IsNullOrEmpty(Path.GetExtension(fullPath)))
             {
                 AppConfig.GetInstance.LL.LogWarnMessage("_SuspiciousPath", fullPath);
                 proc.FileProcess.IsSuspiciousPath = true;
                 riskLevel += 2;
             }
 
-            if (proc.ProcessName.Equals(MSData.GetInstance.SysFileName[28], StringComparison.OrdinalIgnoreCase) && fullPath.IndexOf(AppConfig.GetInstance.drive_letter + MSData.GetInstance.systemPathFragments[0], StringComparison.OrdinalIgnoreCase) == -1)
+            if (!proc.ImageUnavailable && proc.ProcessName.Equals(MSData.GetInstance.SysFileName[28], StringComparison.OrdinalIgnoreCase) && fullPath.IndexOf(AppConfig.GetInstance.drive_letter + MSData.GetInstance.systemPathFragments[0], StringComparison.OrdinalIgnoreCase) == -1)
             {
                 AppConfig.GetInstance.LL.LogWarnMessage("_SuspiciousPath", fullPath);
                 proc.FileProcess.IsSuspiciousPath = true;
@@ -236,7 +241,7 @@ namespace MSearch.Core.ThreatAnalyzers
             {
                 token.ThrowIfCancellationRequested();
 
-                if (proc.ProcessName.Equals(MSData.GetInstance.SysFileName[i], StringComparison.OrdinalIgnoreCase))
+                if (!proc.ImageUnavailable && proc.ProcessName.Equals(MSData.GetInstance.SysFileName[i], StringComparison.OrdinalIgnoreCase))
                 {
 
                     bool inSystemPath = false;

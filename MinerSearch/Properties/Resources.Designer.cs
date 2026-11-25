@@ -7775,6 +7775,24 @@ namespace MSearch.Properties {
                 return ResourceManager.GetString("_WarnTaskCacheStale_EN", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Не удалось прочитать образ процесса.
+        /// </summary>
+        internal static string _WarnProcessImageUnreadable_RU {
+            get {
+                return ResourceManager.GetString("_WarnProcessImageUnreadable_RU", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Could not read the process image.
+        /// </summary>
+        internal static string _WarnProcessImageUnreadable_EN {
+            get {
+                return ResourceManager.GetString("_WarnProcessImageUnreadable_EN", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Ищет локализованную строку, похожую на Watchdog process.

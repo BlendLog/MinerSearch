@@ -56,12 +56,16 @@ namespace MSearch.Core.Scanners
                     if (p.HasExited) continue;
 
                     string filePath = string.Empty;
+                    bool imageUnavailable = false;
 
                     try
                     {
                         filePath = FileSystemManager.NormalizeExtendedPath(Path.GetFullPath(p.MainModule.FileName));
                     }
-                    catch { }
+                    catch
+                    {
+                        imageUnavailable = true;
+                    }
 
                     if (filePath.Equals(myExePath, StringComparison.OrdinalIgnoreCase)) continue;
 
@@ -96,10 +100,8 @@ namespace MSearch.Core.Scanners
 
                         hash = trustResult != WinVerifyTrustResult.Success ? FileChecker.CalculateSHA1(filePath) : string.Empty;
                     }
-                    else
-                    {
-                        filePath = string.Empty;
-                    }
+                    // Путь не обнуляем: удалённый образ (путь прочитан, файла нет) и
+                    // непрочитанный образ (ImageUnavailable) различает анализатор по флагу.
 
                     var fileThreat = new FileThreatObject(filePath, Path.GetFileName(filePath), fileSize, originalFileName, fileDescription, hash, trustResult);
 
@@ -116,6 +118,7 @@ namespace MSearch.Core.Scanners
                     bool hasSystemPrivilege = ProcessManager.IsSystemProcess(processId);
 
                     var processThreat = new ProcessThreatObject(processId, processName, args, cpuTime, startDateTime, memorySize, remotePort, moduleCollection, isDotnet, hasSystemPrivilege, fileThreat);
+                    processThreat.ImageUnavailable = imageUnavailable;
 
                     results.Add(processThreat);
                 }
