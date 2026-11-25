@@ -396,6 +396,7 @@ namespace MSearch.Core.Managers
                     return ScanActionType.Deleted;
 
                 case ThreatObjectKind.Directory:
+                    if (decision.ActionType == ScanActionType.RebootPending) return ScanActionType.RebootPending;
                     return ScanActionType.Deleted;
 
                 case ThreatObjectKind.RegistryObject:
