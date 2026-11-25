@@ -1141,6 +1141,39 @@ namespace MSearch
             return 0;
         }
 
+        internal static void ResumeProcess(int PID)
+        {
+            try
+            {
+                Process process = Process.GetProcessById(PID);
+
+                ProcessThreadCollection Threads = process.Threads;
+
+                foreach (ProcessThread pT in Threads)
+                {
+                    IntPtr pOpenThread = Native.OpenThread(Native.ThreadAccess.SUSPEND_RESUME, false, (uint)pT.Id);
+
+                    if (pOpenThread == IntPtr.Zero)
+                    {
+                        continue;
+                    }
+                    else
+                    {
+                        Native.ResumeThread(pOpenThread);
+                        Native.CloseHandle(pOpenThread);
+                    }
+                }
+
+                process.Close();
+            }
+            catch (ArgumentException) { }
+            catch (System.ComponentModel.Win32Exception) { }
+            catch (Exception ex)
+            {
+                AppConfig.GetInstance.LL.LogErrorMessage("_Error", ex);
+            }
+        }
+
         internal static WindowsIdentity GetCurrentProcessOwner()
         {
             return WindowsIdentity.GetCurrent();

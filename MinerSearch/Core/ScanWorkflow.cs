@@ -263,6 +263,7 @@ namespace MSearch.Core
             Stopwatch stopwatch = Stopwatch.StartNew();
             ScanWorkflowResult result = new ScanWorkflowResult();
             List<ThreatDecision> processDecisions = null;
+            List<ThreatDecision> rootkitDecisions = null;
 
             if (_request != null)
             {
@@ -272,20 +273,42 @@ namespace MSearch.Core
 
             try
             {
-                return RunScan(result, stopwatch, token, ref processDecisions);
+                return RunScan(result, stopwatch, token, ref processDecisions, ref rootkitDecisions);
             }
             catch (OperationCanceledException)
             {
-                return Cancel(result, stopwatch, processDecisions);
+                return Cancel(result, stopwatch, processDecisions, rootkitDecisions);
+            }
+            catch (Exception ex)
+            {
+                try
+                {
+                    var pending = new List<ThreatDecision>();
+                    if (rootkitDecisions != null)
+                        pending.AddRange(rootkitDecisions);
+                    if (processDecisions != null)
+                        pending.AddRange(processDecisions);
+
+                    if (pending.Count > 0)
+                        _infrastructure.CleanManager.ApplyDecisions(pending, CleanupPhase.Finalize, CancellationToken.None);
+                }
+                catch (Exception finalizeEx)
+                {
+                    AppConfig.GetInstance.LL.LogErrorMessage("_Error", finalizeEx);
+                }
+
+                AppConfig.GetInstance.LL.LogErrorMessage("_Error", ex);
+                throw;
             }
         }
 
-        private ScanWorkflowResult RunScan(ScanWorkflowResult result, Stopwatch stopwatch, CancellationToken token, ref List<ThreatDecision> processDecisions)
+        private ScanWorkflowResult RunScan(ScanWorkflowResult result, Stopwatch stopwatch, CancellationToken token, ref List<ThreatDecision> processDecisions, ref List<ThreatDecision> rootkitDecisions)
         {
             RaiseStage(ScanStage.Rootkit);
-            List<ThreatDecision> rootkitDecisions = Analyze(_infrastructure.ScanManager.ScanRootkitFirst(token), token);
+            rootkitDecisions = Analyze(_infrastructure.ScanManager.ScanRootkitFirst(token), token);
             token.ThrowIfCancellationRequested();
             _infrastructure.CleanManager.ApplyDecisions(rootkitDecisions, CleanupPhase.Finalize, token);
+            rootkitDecisions = null;
             RaiseCounters();
 
             token.ThrowIfCancellationRequested();
@@ -520,17 +543,23 @@ namespace MSearch.Core
             return Finish(result, stopwatch);
         }
 
-        private ScanWorkflowResult Cancel(ScanWorkflowResult result, Stopwatch stopwatch, List<ThreatDecision> suspendedProcesses)
+        private ScanWorkflowResult Cancel(ScanWorkflowResult result, Stopwatch stopwatch, List<ThreatDecision> suspendedProcesses, List<ThreatDecision> pendingRootkit)
         {
             result.Canceled = true;
 
-            // Пользователь остановил скан: уже приостановленные процессы завершаем,
+            // Пользователь остановил скан: уже приостановленные процессы и незавершённые руткит-диалеры завершаем,
             // обзор и оставшуюся очистку не запускаем.
-            if (suspendedProcesses != null && suspendedProcesses.Count > 0)
+            var pending = new List<ThreatDecision>();
+            if (pendingRootkit != null)
+                pending.AddRange(pendingRootkit);
+            if (suspendedProcesses != null)
+                pending.AddRange(suspendedProcesses);
+
+            if (pending.Count > 0)
             {
                 try
                 {
-                    _infrastructure.CleanManager.ApplyDecisions(suspendedProcesses, CleanupPhase.Finalize, CancellationToken.None);
+                    _infrastructure.CleanManager.ApplyDecisions(pending, CleanupPhase.Finalize, CancellationToken.None);
                 }
                 catch (Exception ex)
                 {

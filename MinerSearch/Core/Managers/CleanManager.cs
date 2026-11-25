@@ -172,11 +172,26 @@ namespace MSearch.Core.Managers
                 if (IsLockedServiceDirectory(decision.Target)) continue;
 
                 string description = GetDescription(decision);
-                _state.AddScanResult(new ScanResult(decision.ObjectType, description, ScanActionType.Skipped, decision.Note, decision.Target.Id, decision.Target.Kind));
-                AppConfig.GetInstance.LL.LogWarnMessage("_SkippedByUser", description);
 
-                if (IsCountedThreatType(decision.ObjectType))
-                    _state.IncrementSkippedThreats();
+                if (decision.Target is ProcessThreatObject proc)
+                {
+                    if (proc.WasSuspended)
+                    {
+                        ProcessManager.ResumeProcess(proc.ProcessId);
+                        proc.WasSuspended = false;
+                    }
+
+                    _state.AddScanResult(new ScanResult(decision.ObjectType, description, ScanActionType.Active, decision.Note, decision.Target.Id, decision.Target.Kind));
+                    AppConfig.GetInstance.LL.LogWarnMessage("_SkippedByUser", description);
+                }
+                else
+                {
+                    _state.AddScanResult(new ScanResult(decision.ObjectType, description, ScanActionType.Skipped, decision.Note, decision.Target.Id, decision.Target.Kind));
+                    AppConfig.GetInstance.LL.LogWarnMessage("_SkippedByUser", description);
+
+                    if (IsCountedThreatType(decision.ObjectType))
+                        _state.IncrementSkippedThreats();
+                }
 
                 ResetFileAclForSkipped(decision.Target);
             }

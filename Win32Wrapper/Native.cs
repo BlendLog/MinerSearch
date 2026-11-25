@@ -37,6 +37,9 @@ namespace Win32Wrapper
         [DllImport("kernel32.dll")]
         public static extern uint SuspendThread(IntPtr hThread);
 
+        [DllImport("kernel32.dll")]
+        public static extern uint ResumeThread(IntPtr hThread);
+
         [DllImport("ntdll.dll", SetLastError = true)]
         public static extern int NtSetInformationProcess(IntPtr hProcess, int processInformationClass, ref int processInformation, int processInformationLength);
 
