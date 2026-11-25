@@ -1082,7 +1082,7 @@ namespace MSearch
             }
         }
 
-        internal static void SuspendProcess(int PID)
+        internal static int SuspendProcess(int PID)
         {
             try
             {
@@ -1090,6 +1090,7 @@ namespace MSearch
 
                 ProcessThreadCollection Threads = process.Threads;
                 int totalThreads = Threads.Count;
+                int suspendedThreads = 0;
 
                 foreach (ProcessThread pT in Threads)
                 {
@@ -1102,7 +1103,8 @@ namespace MSearch
                     }
                     else
                     {
-                        Native.SuspendThread(pOpenThread);
+                        if (Native.SuspendThread(pOpenThread) != 0xFFFFFFFF)
+                            suspendedThreads++;
                         Native.CloseHandle(pOpenThread);
                     }
 
@@ -1129,11 +1131,14 @@ namespace MSearch
 
                 process.Close();
 
+                return suspendedThreads;
             }
             catch (Exception ex)
             {
                 AppConfig.GetInstance.LL.LogErrorMessage("_Error", ex);
             }
+
+            return 0;
         }
 
         internal static WindowsIdentity GetCurrentProcessOwner()

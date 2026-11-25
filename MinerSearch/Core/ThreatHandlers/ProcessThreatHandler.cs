@@ -28,7 +28,10 @@ namespace MSearch.Core.Handlers
                 if (!proc.ShouldSuspend) return ApplyResult.Skipped;
                 if (proc.WasSuspended) return ApplyResult.NotApplicable;
 
-                ProcessManager.SuspendProcess(proc.ProcessId);
+                int suspended = ProcessManager.SuspendProcess(proc.ProcessId);
+                if (suspended <= 0)
+                    return ApplyResult.Failed;
+
                 if (proc.FileProcess.ShouldDisableExecute)
                 {
                     UnlockObjectClass.DisableExecute(proc.FileProcess.FilePath);
@@ -41,8 +44,7 @@ namespace MSearch.Core.Handlers
             }
 
             // Finalize
-            if (!proc.ShouldTerminate) return ApplyResult.Skipped;
-            if (!proc.WasSuspended) return ApplyResult.Skipped;
+            if (!proc.WasSuspended && decision.UserOverrideAction != ScanActionTypeUserSelected.Terminate) return ApplyResult.Failed;
 
             try
             {
