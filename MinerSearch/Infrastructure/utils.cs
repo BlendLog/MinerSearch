@@ -1086,6 +1086,59 @@ namespace MSearch
             }
         }
 
+        internal static bool IsCriticalProcess(int pid)
+        {
+            if (pid == 0 || pid == -1)
+                return false;
+
+            IntPtr handle = Native.OpenProcess(Native.PROCESS_QUERY_LIMITED_INFORMATION, false, pid);
+            if (handle == IntPtr.Zero)
+                return false;
+
+            try
+            {
+                int breakOnTermination = 0;
+                int status = Native.NtQueryInformationProcess(handle, 0x1D, ref breakOnTermination, sizeof(int), out int returnLength);
+                return status == Native.STATUS_SUCCESS && breakOnTermination != 0;
+            }
+            catch
+            {
+                return false;
+            }
+            finally
+            {
+                Native.CloseHandle(handle);
+            }
+        }
+
+        internal static bool ProcessHoldsFile(int pid, string filePath)
+        {
+            string normalizedPath = MSData.NormalizeKnownPath(filePath);
+            if (string.IsNullOrEmpty(normalizedPath))
+                return false;
+
+            try
+            {
+                using (Process process = Process.GetProcessById(pid))
+                {
+                    if (process.HasExited)
+                        return false;
+
+                    foreach (ProcessModule module in process.Modules)
+                    {
+                        if (module.FileName.Equals(normalizedPath, StringComparison.OrdinalIgnoreCase))
+                            return true;
+                    }
+                }
+            }
+            catch
+            {
+                return false;
+            }
+
+            return false;
+        }
+
         internal static int SuspendProcess(int PID)
         {
             try

@@ -580,13 +580,19 @@ namespace MSearch
                 if (processId != 0)
                 {
                     Process process = Process.GetProcessById((int)processId);
-                    if (process != null && !process.HasExited)
+                    if (process != null && !process.HasExited && ProcessManager.ProcessHoldsFile(process.Id, filePath))
                     {
                         tmpProcName = process.ProcessName;
-                        ProcessManager.UnProtect(new int[] { process.Id });
-                        process.Kill();
-                        process.WaitForExit(1000);
-                        AppConfig.GetInstance.LL.LogSuccessMessage("_BlockingProcessClosed", $"{tmpProcName} | PID: {processId}");
+                        if (!ProcessManager.IsCriticalProcess(process.Id))
+                        {
+                            ProcessManager.UnProtect(new int[] { process.Id });
+                            if (!ProcessManager.IsCriticalProcess(process.Id))
+                            {
+                                process.Kill();
+                                process.WaitForExit(1000);
+                                AppConfig.GetInstance.LL.LogSuccessMessage("_BlockingProcessClosed", $"{tmpProcName} | PID: {processId}");
+                            }
+                        }
                     }
                     else AppConfig.GetInstance.LL.LogWarnMessage("_ProcessNotRunning");
                 }

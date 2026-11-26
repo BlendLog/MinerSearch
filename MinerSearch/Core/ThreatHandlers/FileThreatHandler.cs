@@ -161,18 +161,25 @@ namespace MSearch.Core.ThreatHandlers
                     return false;
                 }
 
-                if (holderPid == 0)
+                if (holderPid == 0 || !ProcessManager.ProcessHoldsFile((int)holderPid, path))
                     break;
+
+                if (ProcessManager.IsCriticalProcess((int)holderPid))
+                    return false;
+
+                ProcessManager.UnProtect((int)holderPid);
+
+                if (ProcessManager.IsCriticalProcess((int)holderPid))
+                    return false;
 
                 bool killed = false;
                 try
                 {
                     using (Process holder = Process.GetProcessById((int)holderPid))
                     {
-                        if (!holder.HasExited)
+                        if (!holder.HasExited && ProcessManager.ProcessHoldsFile((int)holderPid, path))
                         {
                             string holderName = holder.ProcessName;
-                            ProcessManager.UnProtect((int)holderPid);
                             holder.Kill();
                             holder.WaitForExit(1000);
                             AppConfig.GetInstance.LL.LogSuccessMessage("_BlockingProcessClosed", $"{holderName} | PID: {holderPid}");

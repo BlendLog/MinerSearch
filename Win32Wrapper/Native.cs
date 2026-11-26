@@ -46,6 +46,9 @@ namespace Win32Wrapper
         [DllImport("ntdll.dll")]
         public static extern int NtQueryInformationProcess(IntPtr processHandle, int processInformationClass, ref PROCESS_BASIC_INFORMATION processInformation, int processInformationLength, out int returnLength);
 
+        [DllImport("ntdll.dll")]
+        public static extern int NtQueryInformationProcess(IntPtr processHandle, int processInformationClass, ref int processInformation, int processInformationLength, out int returnLength);
+
         [DllImport("kernel32.dll")]
         public static extern IntPtr OpenProcess(int access, bool inheritHandle, int processId);
 
