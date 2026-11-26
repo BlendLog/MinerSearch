@@ -3,6 +3,7 @@ using MSearch.Core.ThreatDecisions;
 using MSearch.Core.ThreatObjects;
 using System;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -113,6 +114,12 @@ namespace MSearch.Core.ThreatHandlers
 
                 if (File.Exists(path))
                 {
+                    if (KillHolderAndRetryQuarantine(path))
+                    {
+                        decision.ActionType = ScanActionType.Quarantine;
+                        return ApplyResult.Success;
+                    }
+
                     if (decision.Target is FileThreatObject fileThreat &&
                         fileThreat.AllowRebootDeleteOnQuarantineFailure &&
                         CanScheduleDeleteOnReboot() &&
@@ -138,6 +145,44 @@ namespace MSearch.Core.ThreatHandlers
                 AppConfig.GetInstance.LL.LogErrorMessage("_ErrorCannotRemove", ex, path, "_ObjectType_File");
                 return ApplyResult.Error;
             }
+        }
+
+        private static bool KillHolderAndRetryQuarantine(string path)
+        {
+            uint holderPid;
+            try
+            {
+                holderPid = ProcessManager.GetProcessIdByFilePath(path);
+            }
+            catch
+            {
+                return false;
+            }
+
+            if (holderPid == 0)
+                return false;
+
+            try
+            {
+                using (Process holder = Process.GetProcessById((int)holderPid))
+                {
+                    if (holder.HasExited)
+                        return false;
+
+                    string holderName = holder.ProcessName;
+                    ProcessManager.UnProtect((int)holderPid);
+                    holder.Kill();
+                    holder.WaitForExit(1000);
+                    AppConfig.GetInstance.LL.LogSuccessMessage("_BlockingProcessClosed", $"{holderName} | PID: {holderPid}");
+                }
+            }
+            catch
+            {
+                return false;
+            }
+
+            Utils.AddToQuarantine(path);
+            return !File.Exists(path);
         }
 
         private ApplyResult HandleDeleteFile(string path, ThreatDecision decision)

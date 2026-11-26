@@ -2193,6 +2193,35 @@ namespace MSearch
             catch (System.Security.SecurityException) { return false; }
         }
 
+        internal static bool IsExecutableWithFallback(string filepath)
+        {
+            try
+            {
+                using (FileStream fs = OpenReadWithFallback(filepath, FileShare.ReadWrite | FileShare.Delete))
+                {
+                    byte[] signatureBytes = new byte[3];
+                    int read = 0;
+                    while (read < 3)
+                    {
+                        int n = fs.Read(signatureBytes, read, 3 - read);
+                        if (n == 0) break;
+                        read += n;
+                    }
+
+                    return read == 3 && signatureBytes[0] == 0x4D && signatureBytes[1] == 0x5A && signatureBytes[2] == 0x90;
+                }
+            }
+            catch (IOException) { return false; }
+
+            catch (UnauthorizedAccessException) { return false; }
+
+            catch (ArgumentException) { return false; }
+
+            catch (NotSupportedException) { return false; }
+
+            catch (System.Security.SecurityException) { return false; }
+        }
+
         internal static bool IsSharingViolation(Exception ex)
         {
             return ex != null && ex.HResult.Equals(unchecked((int)0x80070020)); // ERROR_SHARING_VIOLATION

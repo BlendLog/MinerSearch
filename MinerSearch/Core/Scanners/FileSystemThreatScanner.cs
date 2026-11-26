@@ -436,10 +436,13 @@ namespace MSearch.Core.Scanners
                         ScanActivity.Report(filePath);
 
                         bool isScript = filePath.EndsWith(".ps1", StringComparison.OrdinalIgnoreCase);
-                        if (!isScript && !FileChecker.IsExecutable(filePath))
+                        if (!isScript && !FileChecker.IsExecutableWithFallback(filePath))
                             continue;
 
-                        if (FileSystemManager.IsReparsePoint(filePath) || !FileSystemManager.IsAccessibleFile(filePath))
+                        if (FileSystemManager.IsReparsePoint(filePath))
+                            continue;
+
+                        if (isScript && !FileSystemManager.IsAccessibleFile(filePath))
                             continue;
 
                         if (isScript)
