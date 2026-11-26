@@ -2170,17 +2170,10 @@ namespace MSearch
         {
             try
             {
-                byte[] signatureBytes = new byte[3];
                 using (FileStream fs = new FileStream(filepath, FileMode.Open, FileAccess.Read))
                 {
-                    fs.Read(signatureBytes, 0, 3);
+                    return HasPeSignature(fs);
                 }
-
-                if (signatureBytes[0] == 0x4D && signatureBytes[1] == 0x5A && signatureBytes[2] == 0x90)
-                {
-                    return true;
-                }
-                return false;
             }
             catch (IOException) { return false; }
 
@@ -2199,16 +2192,7 @@ namespace MSearch
             {
                 using (FileStream fs = OpenReadWithFallback(filepath, FileShare.ReadWrite | FileShare.Delete))
                 {
-                    byte[] signatureBytes = new byte[3];
-                    int read = 0;
-                    while (read < 3)
-                    {
-                        int n = fs.Read(signatureBytes, read, 3 - read);
-                        if (n == 0) break;
-                        read += n;
-                    }
-
-                    return read == 3 && signatureBytes[0] == 0x4D && signatureBytes[1] == 0x5A && signatureBytes[2] == 0x90;
+                    return HasPeSignature(fs);
                 }
             }
             catch (IOException) { return false; }
@@ -2220,6 +2204,45 @@ namespace MSearch
             catch (NotSupportedException) { return false; }
 
             catch (System.Security.SecurityException) { return false; }
+        }
+
+        private static bool HasPeSignature(Stream fs)
+        {
+            try
+            {
+                if (fs == null || !fs.CanRead || !fs.CanSeek)
+                    return false;
+
+                if (fs.Length < 68)
+                    return false;
+
+                byte[] header = new byte[64];
+                fs.Seek(0, SeekOrigin.Begin);
+                int read = 0;
+                while (read < 64)
+                {
+                    int n = fs.Read(header, read, 64 - read);
+                    if (n == 0) break;
+                    read += n;
+                }
+
+                if (read < 64)
+                    return false;
+
+                if (header[0] != 0x4D || header[1] != 0x5A)
+                    return false;
+
+                int peOffset = BitConverter.ToInt32(header, 0x3C);
+                if (peOffset < 0 || peOffset > fs.Length - 4)
+                    return false;
+
+                fs.Seek(peOffset, SeekOrigin.Begin);
+                return fs.ReadByte() == 'P' && fs.ReadByte() == 'E' && fs.ReadByte() == 0 && fs.ReadByte() == 0;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         internal static bool IsSharingViolation(Exception ex)
