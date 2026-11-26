@@ -956,6 +956,10 @@ namespace MSearch
 
         internal static uint GetProcessIdByFilePath(string filePath)
         {
+            string normalizedPath = MSData.NormalizeKnownPath(filePath);
+            if (string.IsNullOrEmpty(normalizedPath))
+                return 0;
+
             Native.PROCESSENTRY32 processEntry = new Native.PROCESSENTRY32();
             processEntry.dwSize = (uint)Marshal.SizeOf(typeof(Native.PROCESSENTRY32));
 
@@ -980,7 +984,7 @@ namespace MSearch
                     {
                         foreach (ProcessModule module in process.Modules)
                         {
-                            if (module.FileName.Equals(filePath, StringComparison.OrdinalIgnoreCase))
+                            if (module.FileName.Equals(normalizedPath, StringComparison.OrdinalIgnoreCase))
                             {
                                 Native.CloseHandle(snapshotHandle);
                                 return processEntry.th32ProcessID;

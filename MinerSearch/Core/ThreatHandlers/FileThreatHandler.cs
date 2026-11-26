@@ -149,36 +149,44 @@ namespace MSearch.Core.ThreatHandlers
 
         private static bool KillHolderAndRetryQuarantine(string path)
         {
-            uint holderPid;
-            try
+            for (int attempt = 0; attempt < 3; attempt++)
             {
-                holderPid = ProcessManager.GetProcessIdByFilePath(path);
-            }
-            catch
-            {
-                return false;
-            }
-
-            if (holderPid == 0)
-                return false;
-
-            try
-            {
-                using (Process holder = Process.GetProcessById((int)holderPid))
+                uint holderPid;
+                try
                 {
-                    if (holder.HasExited)
-                        return false;
-
-                    string holderName = holder.ProcessName;
-                    ProcessManager.UnProtect((int)holderPid);
-                    holder.Kill();
-                    holder.WaitForExit(1000);
-                    AppConfig.GetInstance.LL.LogSuccessMessage("_BlockingProcessClosed", $"{holderName} | PID: {holderPid}");
+                    holderPid = ProcessManager.GetProcessIdByFilePath(path);
                 }
-            }
-            catch
-            {
-                return false;
+                catch
+                {
+                    return false;
+                }
+
+                if (holderPid == 0)
+                    break;
+
+                bool killed = false;
+                try
+                {
+                    using (Process holder = Process.GetProcessById((int)holderPid))
+                    {
+                        if (!holder.HasExited)
+                        {
+                            string holderName = holder.ProcessName;
+                            ProcessManager.UnProtect((int)holderPid);
+                            holder.Kill();
+                            holder.WaitForExit(1000);
+                            AppConfig.GetInstance.LL.LogSuccessMessage("_BlockingProcessClosed", $"{holderName} | PID: {holderPid}");
+                            killed = true;
+                        }
+                    }
+                }
+                catch
+                {
+                    return false;
+                }
+
+                if (!killed)
+                    break;
             }
 
             Utils.AddToQuarantine(path);
