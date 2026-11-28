@@ -51,6 +51,11 @@ namespace MSearch
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
+
+            // Тень у borderless-окна есть не на всех системах (Win10 её не рисует),
+            // поэтому рамка диалога должна быть видимой сама по себе.
+            tableLayoutPanel1.BackColor = Color.FromArgb(160, 167, 178);
+
             ConstrainMessageWidth();
             AdjustHeightForMessage();
         }

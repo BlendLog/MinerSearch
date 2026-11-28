@@ -105,6 +105,14 @@ namespace MSearch.UI
             LoadValues();
         }
 
+        protected override void OnVisibleChanged(EventArgs e)
+        {
+            base.OnVisibleChanged(e);
+
+            if (Visible && !IsInDesignMode)
+                LoadValues();
+        }
+
         private void LoadValues()
         {
             _loading = true;

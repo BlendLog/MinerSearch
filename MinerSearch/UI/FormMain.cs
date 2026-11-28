@@ -51,6 +51,10 @@ namespace MSearch.UI
         private bool _closeAfterScan;
         private CancellationTokenSource _cts;
 
+        private Task _statisticsTask;
+        private bool _waitingForStatistics;
+        private bool _statisticsWaitExpired;
+
         private bool _reviewActive;
         private ManualResetEventSlim _reviewGate;
 
@@ -570,21 +574,35 @@ namespace MSearch.UI
                 SendStatistics(statistics);
         }
 
-        private async void SendStatistics(ScanStatistics statistics)
+        private Task SendStatistics(ScanStatistics statistics)
         {
             string logPath = Logger.LogFilePath;
 
-            try
+            _statisticsTask = Task.Run(async delegate
             {
-                await Task.Run(async delegate
+                try
                 {
                     await MinerSearch.SentLogAsync(statistics.Found, statistics.Neutralized, statistics.Skipped, logPath);
-                });
-            }
-            catch (Exception ex)
-            {
-                AppConfig.GetInstance.LL.LogErrorMessage("_Error", ex);
-            }
+                }
+                catch (Exception ex)
+                {
+                    AppConfig.GetInstance.LL.LogErrorMessage("_Error", ex);
+                }
+            });
+
+            return _statisticsTask;
+        }
+
+        private async void WaitForStatisticsAndClose()
+        {
+            // Не держим окно дольше нескольких секунд: LogSender может ретраить до минуты.
+            await Task.WhenAny(_statisticsTask, Task.Delay(5000));
+
+            _waitingForStatistics = false;
+            _statisticsWaitExpired = !_statisticsTask.IsCompleted;
+
+            if (!IsDisposed && IsHandleCreated)
+                Close();
         }
 
         private void ApplyLanguage()
@@ -658,6 +676,20 @@ namespace MSearch.UI
                     _cts.Cancel();
 
                 e.Cancel = true;
+                return;
+            }
+
+            if (!_statisticsWaitExpired && _statisticsTask != null && !_statisticsTask.IsCompleted)
+            {
+                e.Cancel = true;
+
+                if (!_waitingForStatistics)
+                {
+                    _waitingForStatistics = true;
+                    SetCloseButtonEnabled(false);
+                    WaitForStatisticsAndClose();
+                }
+
                 return;
             }
 

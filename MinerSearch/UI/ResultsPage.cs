@@ -87,6 +87,14 @@ namespace MSearch.UI
                 Font = Theme.BodyBold,
                 Alignment = DataGridViewContentAlignment.MiddleLeft
             };
+
+            dataGridResults.Leave += dataGridResults_Leave;
+        }
+
+        private void dataGridResults_Leave(object sender, EventArgs e)
+        {
+            dataGridResults.ClearSelection();
+            dataGridResults.CurrentCell = null;
         }
 
         private static DataGridViewTextBoxColumn CreateColumn(string name, string property, float weight, int minimumWidth)
@@ -248,6 +256,9 @@ namespace MSearch.UI
             dataGridResults.DataSource = null;
             dataGridResults.DataSource = items;
             dataGridResults.Visible = items.Count > 0;
+
+            dataGridResults.ClearSelection();
+            dataGridResults.CurrentCell = null;
 
             labelEmpty.Visible = items.Count == 0;
             labelEmpty.Text = L("_NoThreats");

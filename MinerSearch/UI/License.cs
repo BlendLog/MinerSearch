@@ -2,6 +2,7 @@
 using MSearch.Core;
 using MSearch.Properties;
 using System;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace MSearch
@@ -33,6 +34,10 @@ namespace MSearch
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
+
+            // Тень у borderless-окна есть не на всех системах (Win10 её не рисует),
+            // поэтому рамка окна должна быть видимой сама по себе.
+            tableLayoutPanel1.BackColor = Color.FromArgb(160, 167, 178);
 
             if (!ViewMode)
                 return;

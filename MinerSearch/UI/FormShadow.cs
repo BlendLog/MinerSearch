@@ -8,9 +8,7 @@ namespace MSearch
 {
     public class FormShadow : Form
     {
-        private const int WM_NCHITTEST = 0x84;
-        private const int HTCLIENT = 0x1;
-        private const int HTCAPTION = 0x2;
+        private const int WM_NCLBUTTONDBLCLK = 0x0083;
 
         // DWM properties
         private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
@@ -100,16 +98,8 @@ namespace MSearch
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            if (!_isCompositionEnabled)
-            {
-                base.OnPaint(e);
-                return;
-            }
-
-            if (_cachedBitmap != null)
-            {
+            if (_isCompositionEnabled && _cachedBitmap != null)
                 e.Graphics.DrawImageUnscaled(_cachedBitmap, 0, 0);
-            }
 
             base.OnPaint(e);
         }
@@ -202,15 +192,12 @@ namespace MSearch
 
         protected override void WndProc(ref Message m)
         {
-            switch (m.Msg)
+            if (m.Msg == WM_NCLBUTTONDBLCLK)
             {
-                case 0x0083: // WM_NCLBUTTONDBLCLK
-                    m.Result = IntPtr.Zero;
-                    return;
-                case WM_NCHITTEST when (int)m.Result == HTCLIENT:
-                    m.Result = (IntPtr)HTCAPTION;
-                    return;
+                m.Result = IntPtr.Zero;
+                return;
             }
+
             base.WndProc(ref m);
         }
 
@@ -218,7 +205,14 @@ namespace MSearch
         {
             if (Environment.OSVersion.Version.Major < 6) return false;
             int enabled = 0;
-            DwmIsCompositionEnabled(ref enabled);
+            try
+            {
+                DwmIsCompositionEnabled(ref enabled);
+            }
+            catch
+            {
+                return false;
+            }
             return enabled == 1;
         }
 
