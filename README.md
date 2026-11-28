@@ -18,35 +18,41 @@ It is an auxiliary tool for searching suspicious files, directories, processes, 
 > [!CAUTION]
 > ### Windows 7 is outdated. MinerSearch development for this OS has been discontinued.
 
-Version v1.4.9.6
+Version v1.5.0.0
 
-- Threats blocked by Windows Defender during the scan are now counted as neutralized and reported once: shown with a dedicated status, and the reboot prompt is no longer offered
-- Fixed the display of the number of threats skipped by the user
-- Fixed cleanup of malicious service libraries (removed on the first run)
-- Fixed removal of files detected by several checks at once (conflicting decisions no longer cancel deletion)
-- Eliminated false positives on legitimate files whose path contains the name of a known malicious directory
-- Improved rootkit detection
-- Added scanning of user cache directories for executable files
-- Fixed console crashes (window resize, redirected output)
-- Fixed a crash when scanning firewall rules with non-standard paths
-- Sped up scanning (parallel file analysis, caching of signature and process network checks)
+- Completely new interface: a main window with Scan, Results, Quarantine, Settings and About sections
+- Three scan modes — quick, full and selective; the selective mode exposes stages, depth, folder and additional options
+- Stage-based progress with the current object, live threat counters and a Stop button that ends the scan correctly
+- Unknown-threat review inside the main window: per-item actions, continue with recommended ones or skip all
+- Quarantine in the main window: files, scheduled tasks, services and registry entries with restore and delete
+- Settings (language, statistics, automatic decisions, EULA) and an About page with the device ID
+- Reboot button on the Results page when some objects are scheduled for deletion after a reboot
+- Improved detection of COM component hijacking
+- Added content analysis of PowerShell scripts launched by scheduled tasks
+- Extended startup, scheduled-task and service checks — fewer misses when malware masquerades as system components
+- Updated lists of known malicious directories and files
+- Improved executable and digital signature checks, including non-standard builds
+- More reliable cleanup: closing holder processes with critical-process protection, ACL reset and reboot-pending deletion
+- Fewer false positives on legitimate services and scheduled tasks
+- Correct statuses for skipped and neutralized objects in the results table
+- A separate log per scan; profile paths and account names are removed before the log is uploaded
 
 --------------------------------------------
 
 ## How to use
 
-Completely unzip the archive with the program into a separate folder and launch the application. Wait for the scan to complete. When using the program for the first time, you are offered to report the scan results to the author at your discretion. After completion, a form will be shown with a brief report on the threats that have been eliminated. You can view the detailed log by clicking the "Show Log" button. Clicking the "Quarantine" button will open the Quarantine Manager, in which you can completely delete a file or restore it.
+Completely unzip the archive with the program into a separate folder and run MinerSearch.exe. Administrator rights are required for full functionality.
 
-If unknown threats are found, the "Threat Review" window opens. For each item you can select an action (Cure, Quarantine, Delete, Terminate, Disable, Skip) or set a single action for all items ("Set to all"). The "Set recommended" button restores the actions recommended by the analyzers. If the window is closed without clicking "Apply", the recommended actions are applied after confirmation. Automatic acceptance of decisions for unknown threats can be enabled in "Open settings" or with the -norev parameter.
+The main window has five sections: Scan, Results, Quarantine, Settings and About. The Scan page offers three modes: quick, full (all local drives) and selective, where you can choose the folder, depth and scan stages. During a scan the page shows the current stage, the current object and threat counters; the Stop button interrupts the scan and correctly finalizes already suspended processes.
 
-Clicking on the "Open quarantine" button will open the Quarantine Manager, in which you can completely delete or restore quarantined files, scheduled tasks, services and registry entries.
+If unknown threats are found, the Threat Review page opens in the same window. For each item you can select an action (Cure, Quarantine, Delete, Terminate, Disable, Skip) or set a single action for all items. "Apply" applies the selected actions, "Continue with recommended" restores the actions chosen by the analyzers, and "Skip all" leaves every object untouched. Automatic decision acceptance can be enabled in Settings or with the -norev parameter.
+
+The Results page shows the summary and the list of objects; from there you can open the log, the reports folder and the quarantine, and reboot the computer when needed. Quarantine stores files, scheduled tasks, services and registry entries: they can be restored (files to the original location or to a chosen folder) or deleted. The About page shows the version and the device ID.
 
 ----------------
 How to switch language in the app?
 
-1) Create language.cfg file if it doesn't exist yet
-2) Open it with any text editor
-3) Set your preferred language: RU or EN
+Open Settings and choose the language in the "Interface language" list. The choice is saved to language.cfg next to the executable; the file can also be edited manually (RU or EN).
 
 ----------------
 
@@ -72,6 +78,8 @@ Additional launch parameters (usually not required):
 | `-nrc` | `--no-rootkit-check` | Do not check for rootkit presence |
 | `-nch` | `--no-check-hosts` | Skip checking the hosts file |
 | `-nfw` | `--no-firewall` | Skip scanning firewall rules |
+| `-nfs` | `--no-file-system` | Skip scanning system-wide files and directories |
+| `-nshs` | `--no-shell-startup` | Skip scanning shell startup entries |
 | `-cm` | `--console-mode` | Activate console mode without dialog boxes |
 | `-p` | `--pause` | Pause before cleanup |
 | `-ret` | `--remove-empty-tasks` | Remove task from Task Scheduler if its application file does not exist |
@@ -84,10 +92,10 @@ Additional launch parameters (usually not required):
 | `-d=` | `--depth=<num>` | Where `<num>` is the maximum search depth level. Example usage: `-d=5` (default is 8, maximum is 16) |
 | `-v` | `--verbose` | Outputs detailed information about processes to the console, and also disables the filter for lines with files not recognized as malicious. May increase log file size. |
 | `-w` | `--winpemode` | Starts scanning in WinPE mode (without scanning processes, registry, firewall rules, services, scheduler tasks) |
-| `-q` | `--open-quarantine` | Open the quarantine manager |
+| `-q` | `--open-quarantine` | Open the Quarantine section of the main window (console list with `-cm`) |
 | `-res=` | `--restore= <list>` | Restore items (files, tasks, services, registry entries) from quarantine in console mode (e.g., `-res= 1,2,3`). Requires `-f`. Use `-q -cm` to view the list. |
 | `-del=` | `--delete= <list>` | Delete items from quarantine in console mode (e.g., `-del= 1,2,3`). Use `-q -cm` to view the list. |
-| `-norev` | `--no-review-interact` | Skip the Threat Review window; recommended actions are applied automatically to unknown threats |
+| `-norev` | `--no-review-interact` | Skip the Threat Review page; recommended actions are applied automatically to unknown threats |
 
 * Not necessarily in strict order
 ----------------------------
@@ -113,8 +121,8 @@ Symbols in logs
 ----------------------------
 
 ## Screenshots
-Stop and remove malicious processes and their support components, which make malware deletion harder
-![first](https://github.com/user-attachments/assets/29828484-6d57-4e71-ad5c-641913ce34f7)
+Three scan modes and scan stage selection
+<img width="1400" height="900" alt="scan" src="https://github.com/user-attachments/assets/a497bb6d-ef8d-426e-b059-7ea6e701cd54" />
 
-General information form
-![second](https://github.com/user-attachments/assets/309e7625-bc57-4b80-9052-4805c33f9486)
+Scan results: found and neutralized objects
+<img width="1400" height="900" alt="results" src="https://github.com/user-attachments/assets/b3bc0b72-8981-42fd-823d-53487092006c" />

@@ -18,35 +18,41 @@ Es una herramienta auxiliar para buscar archivos, directorios, procesos, etc. so
 > [!CAUTION]
 > ### Windows 7 está obsoleto. El desarrollo de MinerSearch para este SO ha sido descontinuado.
 
-Versión v1.4.9.6
+Versión v1.5.0.0
 
-- Las amenazas bloqueadas por Windows Defender durante el escaneo ahora se cuentan como neutralizadas y se reportan una sola vez: se muestran con un estado dedicado y ya no se ofrece el aviso de reinicio
-- Corregida la visualización del número de amenazas omitidas por el usuario
-- Corregida la limpieza de bibliotecas de servicios maliciosas (se eliminan en la primera ejecución)
-- Corregida la eliminación de archivos detectados por varias comprobaciones a la vez (las decisiones en conflicto ya no cancelan la eliminación)
-- Eliminados los falsos positivos en archivos legítimos cuya ruta contiene el nombre de un directorio malicioso conocido
-- Mejorada la detección de rootkits
-- Añadido el escaneo de directorios de caché de usuario en busca de archivos ejecutables
-- Corregidos los fallos de la consola (redimensionamiento de ventana, salida redirigida)
-- Corregido un fallo al escanear reglas de firewall con rutas no estándar
-- Acelerado el escaneo (análisis paralelo de archivos, caché de comprobaciones de firmas y de red de procesos)
+- Interfaz completamente nueva: ventana principal con las secciones Escaneo, Resultados, Cuarentena, Configuración y Acerca de
+- Tres modos de escaneo: rápido, completo y selectivo; el modo selectivo permite configurar etapas, profundidad, carpeta y opciones adicionales
+- Progreso por etapas con el objeto actual, contadores de amenazas en vivo y un botón Detener que finaliza el escaneo correctamente
+- Revisión de amenazas desconocidas dentro de la ventana principal: acciones por elemento, continuar con las recomendadas u omitir todo
+- Cuarentena en la ventana principal: archivos, tareas programadas, servicios y entradas del registro con restauración y eliminación
+- Configuración (idioma, estadísticas, decisiones automáticas, EULA) y una página Acerca de con el ID del dispositivo
+- Botón de reinicio en Resultados cuando algunos objetos se eliminarán después de reiniciar
+- Mejorada la detección de secuestro de componentes COM
+- Añadido el análisis del contenido de scripts de PowerShell lanzados por tareas programadas
+- Ampliadas las comprobaciones de inicio automático, tareas programadas y servicios: menos omisiones cuando el malware se hace pasar por componentes del sistema
+- Actualizadas las listas de directorios y archivos maliciosos conocidos
+- Mejorada la comprobación de ejecutables y firmas digitales, incluidas compilaciones no estándar
+- Mayor fiabilidad de la limpieza: cierre de procesos que bloquean archivos con protección de procesos críticos, restablecimiento de permisos y eliminación tras reiniciar
+- Menos falsos positivos en servicios y tareas programadas legítimos
+- Estados correctos para objetos omitidos y neutralizados en la tabla de resultados
+- Un registro por escaneo; antes de enviarlo se eliminan las rutas de perfil y los nombres de cuenta
 
 --------------------------------------------
 
 ## Cómo usar
 
-Descomprime completamente el archivo con el programa en una carpeta separada y ejecuta la aplicación. Espera a que finalice el escaneo. Al usar el programa por primera vez, se te ofrece reportar los resultados del escaneo al autor, a tu discreción. Tras finalizar, se mostrará un formulario con un breve informe sobre las amenazas que han sido eliminadas. Puedes ver el registro detallado haciendo clic en el botón "Show Log" (Mostrar registro). Al hacer clic en el botón "Quarantine" (Cuarentena) se abrirá el Administrador de Cuarentena, en el que puedes eliminar completamente un archivo o restaurarlo.
+Descomprime completamente el archivo con el programa en una carpeta separada y ejecuta MinerSearch.exe. Para aprovechar todas las funciones se requieren permisos de administrador.
 
-Si se encuentran amenazas desconocidas, se abre la ventana "Threat Review" (Revisión de amenazas). Para cada elemento puedes seleccionar una acción (Cure/Curar, Quarantine/Cuarentena, Delete/Eliminar, Terminate/Terminar, Disable/Deshabilitar, Skip/Omitir) o establecer una única acción para todos los elementos ("Set to all"/Establecer para todos). El botón "Set recommended" (Establecer recomendado) restaura las acciones recomendadas por los analizadores. Si la ventana se cierra sin hacer clic en "Apply" (Aplicar), las acciones recomendadas se aplican tras confirmación. La aceptación automática de decisiones para amenazas desconocidas puede activarse en "Open settings" (Abrir configuración) o con el parámetro -norev.
+La ventana principal tiene cinco secciones: Escaneo, Resultados, Cuarentena, Configuración y Acerca de. En la página Escaneo hay tres modos: rápido, completo (todas las unidades locales) y selectivo, donde puedes elegir la carpeta, la profundidad y las etapas del escaneo. Durante el escaneo se muestran la etapa actual, el objeto actual y los contadores de amenazas; el botón Detener interrumpe el escaneo y finaliza correctamente los procesos ya suspendidos.
 
-Al hacer clic en el botón "Open quarantine" (Abrir cuarentena) se abrirá el Administrador de Cuarentena, en el que puedes eliminar completamente o restaurar archivos en cuarentena, tareas programadas, servicios y entradas del registro.
+Si se encuentran amenazas desconocidas, en la misma ventana se abre la página Revisión de amenazas. Para cada elemento puedes elegir una acción (Curar, Cuarentena, Eliminar, Terminar, Deshabilitar, Omitir) o establecer una única acción para todos. «Aplicar» ejecuta las acciones seleccionadas, «Continuar con las recomendadas» restaura las acciones de los analizadores y «Omitir todo» deja los objetos sin cambios. La aceptación automática de decisiones puede activarse en Configuración o con el parámetro -norev.
+
+La página Resultados muestra el resumen y la lista de objetos; desde allí puedes abrir el registro, la carpeta de informes y la cuarentena y, si es necesario, reiniciar el equipo. En Cuarentena se guardan archivos, tareas programadas, servicios y entradas del registro: se pueden restaurar (los archivos a su ubicación original o a una carpeta elegida) o eliminar. La página Acerca de muestra la versión y el ID del dispositivo.
 
 ----------------
 ¿Cómo cambiar el idioma en la aplicación?
 
-1) Crea el archivo language.cfg si aún no existe
-2) Ábrelo con cualquier editor de texto
-3) Establece tu idioma preferido: RU o EN
+Abre Configuración y elige el idioma en la lista «Idioma de la interfaz». La elección se guarda en el archivo language.cfg junto al ejecutable; el archivo también se puede editar manualmente (RU o EN).
 
 ----------------
 
@@ -72,6 +78,8 @@ Parámetros de inicio adicionales (normalmente no requeridos):
 | `-nrc` | `--no-rootkit-check` | No comprobar la presencia de rootkits |
 | `-nch` | `--no-check-hosts` | Omitir la comprobación del archivo hosts |
 | `-nfw` | `--no-firewall` | Omitir el escaneo de reglas de firewall |
+| `-nfs` | `--no-file-system` | Omitir el escaneo de directorios y archivos de todo el sistema |
+| `-nshs` | `--no-shell-startup` | Omitir el escaneo de directorios de inicio automático |
 | `-cm` | `--console-mode` | Activar el modo consola sin cuadros de diálogo |
 | `-p` | `--pause` | Pausar antes de la limpieza |
 | `-ret` | `--remove-empty-tasks` | Eliminar la tarea del Programador de tareas si su archivo de aplicación no existe |
@@ -84,10 +92,10 @@ Parámetros de inicio adicionales (normalmente no requeridos):
 | `-d=` | `--depth=<num>` | Donde `<num>` es el nivel máximo de profundidad de búsqueda. Ejemplo de uso: `-d=5` (por defecto es 8, máximo 16) |
 | `-v` | `--verbose` | Muestra información detallada sobre los procesos en la consola y también desactiva el filtro de líneas con archivos no reconocidos como maliciosos. Puede aumentar el tamaño del archivo de registro. |
 | `-w` | `--winpemode` | Inicia el escaneo en modo WinPE (sin escanear procesos, registro, reglas de firewall, servicios, tareas del programador) |
-| `-q` | `--open-quarantine` | Abrir el administrador de cuarentena |
+| `-q` | `--open-quarantine` | Abrir la sección Cuarentena de la ventana principal (lista en consola con `-cm`) |
 | `-res=` | `--restore= <lista>` | Restaurar elementos (archivos, tareas, servicios, entradas del registro) de la cuarentena en modo consola (p. ej., `-res= 1,2,3`). Requiere `-f`. Usa `-q -cm` para ver la lista. |
 | `-del=` | `--delete= <lista>` | Eliminar elementos de la cuarentena en modo consola (p. ej., `-del= 1,2,3`). Usa `-q -cm` para ver la lista. |
-| `-norev` | `--no-review-interact` | Omitir la ventana de Revisión de amenazas; las acciones recomendadas se aplican automáticamente a las amenazas desconocidas |
+| `-norev` | `--no-review-interact` | Omitir la página de Revisión de amenazas; las acciones recomendadas se aplican automáticamente a las amenazas desconocidas |
 
 * No necesariamente en orden estricto
 ----------------------------
@@ -113,8 +121,8 @@ Símbolos en los registros
 ----------------------------
 
 ## Capturas de pantalla
-Detener y eliminar procesos maliciosos y sus componentes de soporte, que dificultan la eliminación del malware
-![first](https://github.com/user-attachments/assets/29828484-6d57-4e71-ad5c-641913ce34f7)
+Tres modos de escaneo y selección de etapas
+<img width="1400" height="900" alt="escaneo" src="https://github.com/user-attachments/assets/a497bb6d-ef8d-426e-b059-7ea6e701cd54" />
 
-Formulario de información general
-![second](https://github.com/user-attachments/assets/309e7625-bc57-4b80-9052-4805c33f9486)
+Resultados del escaneo: objetos encontrados y neutralizados
+<img width="1400" height="900" alt="resultados" src="https://github.com/user-attachments/assets/b3bc0b72-8981-42fd-823d-53487092006c" />
