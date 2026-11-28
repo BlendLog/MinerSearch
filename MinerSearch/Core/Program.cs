@@ -407,6 +407,9 @@ namespace MSearch
 
             if (stats.Neutralized == stats.Found)
             {
+                if (stats.RebootPending > 0)
+                    return logger.GetLocalizedString("_RebootRequired");
+
                 return stats.LockedByAv > 0
                     ? logger.GetLocalizedString("_FinishThreatsBlockedByAV").Replace("#COUNT#", stats.LockedByAv.ToString())
                     : logger.GetLocalizedString("_FinishAllThreatsNeutralized");
@@ -423,7 +426,7 @@ namespace MSearch
         private static ConsoleColor GetConsoleFinishColor(ScanStatistics stats)
         {
             if (stats.Found > 0 && stats.Neutralized == stats.Found)
-                return ConsoleColor.Green;
+                return stats.RebootPending > 0 ? ConsoleColor.DarkYellow : ConsoleColor.Green;
 
             if (stats.Skipped > 0 && stats.Found - stats.Neutralized - stats.Skipped <= 0)
                 return ConsoleColor.DarkYellow;

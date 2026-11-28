@@ -275,7 +275,12 @@ namespace MSearch.UI
             {
                 if (stats.Neutralized == stats.Found)
                 {
-                    if (stats.LockedByAv > 0)
+                    if (stats.RebootPending > 0)
+                    {
+                        labelSummary.Text = L("_RebootRequired");
+                        labelSummary.ForeColor = Theme.Warning;
+                    }
+                    else if (stats.LockedByAv > 0)
                     {
                         labelSummary.Text = L("_FinishThreatsBlockedByAV").Replace("#COUNT#", stats.LockedByAv.ToString());
                         labelSummary.ForeColor = Theme.Success;
@@ -308,7 +313,8 @@ namespace MSearch.UI
                 + "   ·   " + L("_Counter_Suspicious") + ": " + stats.Suspicious
                 + "   ·   " + L("_Elapse") + " " + stats.ElapsedTime;
 
-            buttonReboot.Visible = !_canceled && !LaunchOptions.GetInstance.ScanOnly && notNeutralized > 0;
+            buttonReboot.Visible = !_canceled && !LaunchOptions.GetInstance.ScanOnly
+                && (notNeutralized > 0 || stats.RebootPending > 0);
         }
 
         private void OpenLogFile()

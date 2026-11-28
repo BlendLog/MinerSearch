@@ -160,9 +160,10 @@ namespace MSearch.Core.Managers
         }
 
         /// <summary>
-        /// Records skipped decisions in scan results without invoking a handler.
+        /// Records skipped decisions in scan results without invoking a handler; suspended processes are resumed.
+        /// canceled = true is used by Stop, where the scan stopped rather than the user skipping the object.
         /// </summary>
-        public void ApplySkippedDecisions(IEnumerable<ThreatDecision> decisions, CancellationToken token)
+        public void ApplySkippedDecisions(IEnumerable<ThreatDecision> decisions, CancellationToken token, bool canceled = false)
         {
             foreach (var decision in decisions)
             {
@@ -182,12 +183,19 @@ namespace MSearch.Core.Managers
                     }
 
                     _state.AddScanResult(new ScanResult(decision.ObjectType, description, ScanActionType.Active, decision.Note, decision.Target.Id, decision.Target.Kind));
-                    AppConfig.GetInstance.LL.LogWarnMessage("_SkippedByUser", description);
+
+                    if (!canceled)
+                        AppConfig.GetInstance.LL.LogWarnMessage("_SkippedByUser", description);
+
+                    if (IsCountedThreatType(decision.ObjectType))
+                        _state.IncrementSkippedThreats();
                 }
                 else
                 {
                     _state.AddScanResult(new ScanResult(decision.ObjectType, description, ScanActionType.Skipped, decision.Note, decision.Target.Id, decision.Target.Kind));
-                    AppConfig.GetInstance.LL.LogWarnMessage("_SkippedByUser", description);
+
+                    if (!canceled)
+                        AppConfig.GetInstance.LL.LogWarnMessage("_SkippedByUser", description);
 
                     if (IsCountedThreatType(decision.ObjectType))
                         _state.IncrementSkippedThreats();

@@ -543,28 +543,59 @@ namespace MSearch.Core
             return Finish(result, stopwatch);
         }
 
+        private static bool IsAutoAcceptUnknownEnabled()
+        {
+            try
+            {
+                using (RegistryKey key = Registry.LocalMachine.OpenSubKey(AppConfig.GetInstance.RegistryPathMain))
+                {
+                    object value = key?.GetValue(AppConfig.GetInstance.AutoAcceptUnknownValueName);
+                    return value != null && (int)value == 1;
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         private ScanWorkflowResult Cancel(ScanWorkflowResult result, Stopwatch stopwatch, List<ThreatDecision> suspendedProcesses, List<ThreatDecision> pendingRootkit)
         {
             result.Canceled = true;
 
-            // Пользователь остановил скан: уже приостановленные процессы и незавершённые руткит-диалеры завершаем,
-            // обзор и оставшуюся очистку не запускаем.
-            var pending = new List<ThreatDecision>();
-            if (pendingRootkit != null)
-                pending.AddRange(pendingRootkit);
-            if (suspendedProcesses != null)
-                pending.AddRange(suspendedProcesses);
+            // Пользователь остановил скан. Незавершённые руткит-диалеры и подтверждённые
+            // вредоносные процессы завершаем; неподтверждённые (авто-приём выключен, обзор
+            // ещё не пройден) возвращаем в работу - Stop не должен убивать их без решения.
+            var toFinalize = new List<ThreatDecision>();
+            var toResume = new List<ThreatDecision>();
 
-            if (pending.Count > 0)
+            if (pendingRootkit != null)
+                toFinalize.AddRange(pendingRootkit);
+
+            if (suspendedProcesses != null)
             {
-                try
+                bool autoAccept = _options.no_review_interact || IsAutoAcceptUnknownEnabled();
+
+                foreach (ThreatDecision decision in suspendedProcesses)
                 {
-                    _infrastructure.CleanManager.ApplyDecisions(pending, CleanupPhase.Finalize, CancellationToken.None);
+                    if (IsKnownThreat(decision) || autoAccept)
+                        toFinalize.Add(decision);
+                    else
+                        toResume.Add(decision);
                 }
-                catch (Exception ex)
-                {
-                    AppConfig.GetInstance.LL.LogErrorMessage("_Error", ex);
-                }
+            }
+
+            try
+            {
+                if (toFinalize.Count > 0)
+                    _infrastructure.CleanManager.ApplyDecisions(toFinalize, CleanupPhase.Finalize, CancellationToken.None);
+
+                if (toResume.Count > 0)
+                    _infrastructure.CleanManager.ApplySkippedDecisions(toResume, CancellationToken.None, canceled: true);
+            }
+            catch (Exception ex)
+            {
+                AppConfig.GetInstance.LL.LogErrorMessage("_Error", ex);
             }
 
             AppConfig.GetInstance.LL.LogJustDisplayMessage("\t\t", "_ScanCanceled", "\n", ConsoleColor.Yellow);
@@ -955,9 +986,18 @@ namespace MSearch.Core
                 .Distinct()
                 .Count();
 
-            // Считаем намеренно пропущенные — чтобы отличать их от неудавшихся нейтрализаций
+            // Намеренно пропущенные: Skipped и Active (приостановленный процесс возвращён
+            // в работу при отказе или остановке) - их нельзя считать "неустранёнными".
             int skippedCount = countedResults
-                .Where(r => r.RawAction == ScanActionType.Skipped)
+                .Where(r => r.RawAction == ScanActionType.Skipped || r.RawAction == ScanActionType.Active)
+                .Select(GetResultKey)
+                .Distinct()
+                .Count();
+
+            // Объекты, удаление которых отложено до перезагрузки: считаются обезвреженными,
+            // но требуют действия пользователя - отдельный счётчик для кнопки и итогового текста.
+            int rebootPendingCount = countedResults
+                .Where(r => r.RawAction == ScanActionType.RebootPending)
                 .Select(GetResultKey)
                 .Distinct()
                 .Count();
@@ -977,6 +1017,7 @@ namespace MSearch.Core
                 LockedByAv = lockedByAvCount,
                 Suspicious = suspiciousCount,
                 Skipped = skippedCount,
+                RebootPending = rebootPendingCount,
                 ElapsedTime = elapsedTime
             };
         }

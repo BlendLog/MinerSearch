@@ -2772,10 +2772,10 @@ Do you want to continue?
     <value>Scan log, device ID and counters are sent to the developer</value>
   </data>
   <data name="_Settings_AutoAccept_RU" xml:space="preserve">
-    <value>Автоматически принимать неизвестные угрозы</value>
+    <value>Автоматически принимать решение по неизвестным угрозам</value>
   </data>
   <data name="_Settings_AutoAccept_EN" xml:space="preserve">
-    <value>Auto-accept unknown threats</value>
+    <value>Auto-accept decisions on unknown threats</value>
   </data>
   <data name="_Settings_AutoAcceptHint_RU" xml:space="preserve">
     <value>Не показывать окно обзора для неизвестных объектов</value>

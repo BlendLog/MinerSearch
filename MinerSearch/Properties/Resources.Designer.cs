@@ -637,6 +637,24 @@ namespace MSearch.Properties {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Task runs a script from the Windows cache:.
+        /// </summary>
+        internal static string _CachesScriptTask_EN {
+            get {
+                return ResourceManager.GetString("_CachesScriptTask_EN", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Задача запускает скрипт из кэша Windows:.
+        /// </summary>
+        internal static string _CachesScriptTask_RU {
+            get {
+                return ResourceManager.GetString("_CachesScriptTask_RU", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Cancel.
         /// </summary>
         internal static string _CancelBtn_EN {
@@ -923,25 +941,7 @@ namespace MSearch.Properties {
                 return ResourceManager.GetString("_ClsidCustomHandler_RU", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Known malicious COM handler override:.
-        /// </summary>
-        internal static string _ClsidHijack_EN {
-            get {
-                return ResourceManager.GetString("_ClsidHijack_EN", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Известный вредоносный COM-обработчик:.
-        /// </summary>
-        internal static string _ClsidHijack_RU {
-            get {
-                return ResourceManager.GetString("_ClsidHijack_RU", resourceCulture);
-            }
-        }
-
+        
         /// <summary>
         ///   Ищет локализованную строку, похожую на COM handler (InprocServer32):.
         /// </summary>
@@ -961,6 +961,24 @@ namespace MSearch.Properties {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Known malicious COM handler override:.
+        /// </summary>
+        internal static string _ClsidHijack_EN {
+            get {
+                return ResourceManager.GetString("_ClsidHijack_EN", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Известный вредоносный COM-обработчик:.
+        /// </summary>
+        internal static string _ClsidHijack_RU {
+            get {
+                return ResourceManager.GetString("_ClsidHijack_RU", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Elevated conhost --headless task:.
         /// </summary>
         internal static string _ConhostHeadlessElevatedTask_EN {
@@ -968,7 +986,7 @@ namespace MSearch.Properties {
                 return ResourceManager.GetString("_ConhostHeadlessElevatedTask_EN", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Ищет локализованную строку, похожую на Задача conhost --headless с повышенными правами:.
         /// </summary>
@@ -977,7 +995,7 @@ namespace MSearch.Properties {
                 return ResourceManager.GetString("_ConhostHeadlessElevatedTask_RU", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Ищет локализованную строку, похожую на Found.
         /// </summary>
@@ -1932,78 +1950,6 @@ namespace MSearch.Properties {
             }
         }
         
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Task runs a script from the Windows cache:.
-        /// </summary>
-        internal static string _CachesScriptTask_EN {
-            get {
-                return ResourceManager.GetString("_CachesScriptTask_EN", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Задача запускает скрипт из кэша Windows:.
-        /// </summary>
-        internal static string _CachesScriptTask_RU {
-            get {
-                return ResourceManager.GetString("_CachesScriptTask_RU", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на PowerShell script in the user cache directory:.
-        /// </summary>
-        internal static string _ScriptInUserCaches_EN {
-            get {
-                return ResourceManager.GetString("_ScriptInUserCaches_EN", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Скрипт PowerShell в кэш-каталоге пользователя:.
-        /// </summary>
-        internal static string _ScriptInUserCaches_RU {
-            get {
-                return ResourceManager.GetString("_ScriptInUserCaches_RU", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Malicious PowerShell script:.
-        /// </summary>
-        internal static string _PowerShellScriptMalicious_EN {
-            get {
-                return ResourceManager.GetString("_PowerShellScriptMalicious_EN", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Вредоносный PowerShell-скрипт:.
-        /// </summary>
-        internal static string _PowerShellScriptMalicious_RU {
-            get {
-                return ResourceManager.GetString("_PowerShellScriptMalicious_RU", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Suspicious PowerShell script:.
-        /// </summary>
-        internal static string _PowerShellScriptSuspicious_EN {
-            get {
-                return ResourceManager.GetString("_PowerShellScriptSuspicious_EN", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Подозрительный PowerShell-скрипт:.
-        /// </summary>
-        internal static string _PowerShellScriptSuspicious_RU {
-            get {
-                return ResourceManager.GetString("_PowerShellScriptSuspicious_RU", resourceCulture);
-            }
-        }
-
         /// <summary>
         ///   Ищет локализованную строку, похожую на Unhandled Exeption.
         /// </summary>
@@ -3539,6 +3485,42 @@ namespace MSearch.Properties {
         internal static string _PleaseWaitMessage_RU {
             get {
                 return ResourceManager.GetString("_PleaseWaitMessage_RU", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Malicious PowerShell script:.
+        /// </summary>
+        internal static string _PowerShellScriptMalicious_EN {
+            get {
+                return ResourceManager.GetString("_PowerShellScriptMalicious_EN", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Вредоносный PowerShell-скрипт:.
+        /// </summary>
+        internal static string _PowerShellScriptMalicious_RU {
+            get {
+                return ResourceManager.GetString("_PowerShellScriptMalicious_RU", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Suspicious PowerShell script:.
+        /// </summary>
+        internal static string _PowerShellScriptSuspicious_EN {
+            get {
+                return ResourceManager.GetString("_PowerShellScriptSuspicious_EN", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Подозрительный PowerShell-скрипт:.
+        /// </summary>
+        internal static string _PowerShellScriptSuspicious_RU {
+            get {
+                return ResourceManager.GetString("_PowerShellScriptSuspicious_RU", resourceCulture);
             }
         }
         
@@ -6121,6 +6103,24 @@ namespace MSearch.Properties {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на PowerShell script in the user cache directory:.
+        /// </summary>
+        internal static string _ScriptInUserCaches_EN {
+            get {
+                return ResourceManager.GetString("_ScriptInUserCaches_EN", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Скрипт PowerShell в кэш-каталоге пользователя:.
+        /// </summary>
+        internal static string _ScriptInUserCaches_RU {
+            get {
+                return ResourceManager.GetString("_ScriptInUserCaches_RU", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Select folder for scanning.
         /// </summary>
         internal static string _SelectFolderDialog_EN {
@@ -6607,15 +6607,6 @@ namespace MSearch.Properties {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Служба с нестандартным SDDL:.
-        /// </summary>
-        internal static string _ServiceSuspiciousSddl_RU {
-            get {
-                return ResourceManager.GetString("_ServiceSuspiciousSddl_RU", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Ищет локализованную строку, похожую на Service with a non-standard SDDL:.
         /// </summary>
         internal static string _ServiceSuspiciousSddl_EN {
@@ -6625,7 +6616,16 @@ namespace MSearch.Properties {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Auto-accept unknown threats.
+        ///   Ищет локализованную строку, похожую на Служба с нестандартным SDDL:.
+        /// </summary>
+        internal static string _ServiceSuspiciousSddl_RU {
+            get {
+                return ResourceManager.GetString("_ServiceSuspiciousSddl_RU", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Auto-accept decisions unknown threats.
         /// </summary>
         internal static string _Settings_AutoAccept_EN {
             get {
@@ -6634,7 +6634,7 @@ namespace MSearch.Properties {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Автоматически принимать неизвестные угрозы.
+        ///   Ищет локализованную строку, похожую на Автоматически принимать решение по неизвестным угрозам.
         /// </summary>
         internal static string _Settings_AutoAccept_RU {
             get {
@@ -6801,6 +6801,24 @@ namespace MSearch.Properties {
         internal static string _SignatureScanComplete_RU {
             get {
                 return ResourceManager.GetString("_SignatureScanComplete_RU", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Skipped by user:.
+        /// </summary>
+        internal static string _SkippedByUser_EN {
+            get {
+                return ResourceManager.GetString("_SkippedByUser_EN", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Пропущено пользователем:.
+        /// </summary>
+        internal static string _SkippedByUser_RU {
+            get {
+                return ResourceManager.GetString("_SkippedByUser_RU", resourceCulture);
             }
         }
         
@@ -7197,6 +7215,24 @@ namespace MSearch.Properties {
         internal static string _SuspiciousTaskBinary_RU {
             get {
                 return ResourceManager.GetString("_SuspiciousTaskBinary_RU", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Task runs a file from the system profile:.
+        /// </summary>
+        internal static string _SystemProfileTask_EN {
+            get {
+                return ResourceManager.GetString("_SystemProfileTask_EN", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Задача запускает файл из системного профиля:.
+        /// </summary>
+        internal static string _SystemProfileTask_RU {
+            get {
+                return ResourceManager.GetString("_SystemProfileTask_RU", resourceCulture);
             }
         }
         
@@ -7741,6 +7777,24 @@ namespace MSearch.Properties {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Could not read the process image.
+        /// </summary>
+        internal static string _WarnProcessImageUnreadable_EN {
+            get {
+                return ResourceManager.GetString("_WarnProcessImageUnreadable_EN", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Не удалось прочитать образ процесса.
+        /// </summary>
+        internal static string _WarnProcessImageUnreadable_RU {
+            get {
+                return ResourceManager.GetString("_WarnProcessImageUnreadable_RU", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Failed to reset file attributes.
         /// </summary>
         internal static string _WarnResetAttributes_EN {
@@ -7757,16 +7811,7 @@ namespace MSearch.Properties {
                 return ResourceManager.GetString("_WarnResetAttributes_RU", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Задачи удалены напрямую из кэша планировщика заданий. При ошибках оснастки или Get-ScheduledTask перезапустите службу планировщика или перезагрузите систему.
-        /// </summary>
-        internal static string _WarnTaskCacheStale_RU {
-            get {
-                return ResourceManager.GetString("_WarnTaskCacheStale_RU", resourceCulture);
-            }
-        }
-
+        
         /// <summary>
         ///   Ищет локализованную строку, похожую на Tasks were removed directly from the Task Scheduler cache. If the snap-in or Get-ScheduledTask reports errors, restart the scheduler service or reboot.
         /// </summary>
@@ -7775,22 +7820,13 @@ namespace MSearch.Properties {
                 return ResourceManager.GetString("_WarnTaskCacheStale_EN", resourceCulture);
             }
         }
-
+        
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Не удалось прочитать образ процесса.
+        ///   Ищет локализованную строку, похожую на Задачи удалены напрямую из кэша планировщика заданий. При ошибках оснастки или Get-ScheduledTask перезапустите службу планировщика или перезагрузите систему.
         /// </summary>
-        internal static string _WarnProcessImageUnreadable_RU {
+        internal static string _WarnTaskCacheStale_RU {
             get {
-                return ResourceManager.GetString("_WarnProcessImageUnreadable_RU", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Ищет локализованную строку, похожую на Could not read the process image.
-        /// </summary>
-        internal static string _WarnProcessImageUnreadable_EN {
-            get {
-                return ResourceManager.GetString("_WarnProcessImageUnreadable_EN", resourceCulture);
+                return ResourceManager.GetString("_WarnTaskCacheStale_RU", resourceCulture);
             }
         }
         
@@ -8007,42 +8043,6 @@ namespace MSearch.Properties {
         internal static string _YesBtn_RU {
             get {
                 return ResourceManager.GetString("_YesBtn_RU", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        /// Looks up a localized string similar to Task runs a file from the system profile:.
-        /// </summary>
-        internal static string _SystemProfileTask_EN {
-            get {
-                return ResourceManager.GetString("_SystemProfileTask_EN", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        /// Looks up a localized string for the system-profile task warning.
-        /// </summary>
-        internal static string _SystemProfileTask_RU {
-            get {
-                return ResourceManager.GetString("_SystemProfileTask_RU", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        /// Looks up a localized string for a user-skipped object.
-        /// </summary>
-        internal static string _SkippedByUser_EN {
-            get {
-                return ResourceManager.GetString("_SkippedByUser_EN", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        /// Looks up a localized string for a user-skipped object.
-        /// </summary>
-        internal static string _SkippedByUser_RU {
-            get {
-                return ResourceManager.GetString("_SkippedByUser_RU", resourceCulture);
             }
         }
     }
