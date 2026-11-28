@@ -628,7 +628,6 @@ namespace MSearch.Core.Handlers
 
             try
             {
-                // Восстанавливаем путь к оригинальной библиотеке
                 using (var key = Registry.LocalMachine.OpenSubKey(registryPath, true))
                 {
                     if (key != null)
@@ -644,7 +643,6 @@ namespace MSearch.Core.Handlers
                     }
                 }
 
-                // Перезапускаем службу
                 try
                 {
                     if (service.Status == ServiceControllerStatus.Running)

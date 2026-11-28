@@ -90,7 +90,6 @@ namespace MSearch.Core.ThreatAnalyzers
                 }
             }
 
-            // Если уже отключён и подписан — пропускаем
             if (svc.StartMode == NativeServiceController.ServiceStartMode.Disabled &&
                 svc.LinkedServiceFile != null && svc.LinkedServiceFile.IsValidSignature)
             {
@@ -120,16 +119,13 @@ namespace MSearch.Core.ThreatAnalyzers
                                    (normalized.Contains(MSData.GetInstance.consts[MSKeys.ServiceCmdStart]) ||
                                     normalized.StartsWith(MSData.GetInstance.consts[MSKeys.SddlBlockPath], StringComparison.OrdinalIgnoreCase));
 
-            // Encoded PowerShell launcher
             bool hasEncodedCommand = IsEncodedCommandLaunch(normalized);
 
-            // Random-named extensionless binary in a user-writable directory
             bool hasSuspiciousImagePath = IsSuspiciousServiceImagePath(svc);
 
             // mshta в ImagePath
             bool hasMshtaLauncher = normalized.Contains(MSData.GetInstance.SysFileName[39]);
 
-            // Путь службы из известного вредоносного каталога
             bool hasKnownMaliciousPath =
                 MSData.GetInstance.ContainsKnownMaliciousDir(servicePathWithArgs) ||
                 MSData.GetInstance.IsUnderKnownMaliciousDir(svc.ServicePath);
