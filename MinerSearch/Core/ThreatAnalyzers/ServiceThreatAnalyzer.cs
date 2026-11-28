@@ -253,6 +253,16 @@ namespace MSearch.Core.ThreatAnalyzers
 
                     if (suspiciousNameAndPath || tooLarge)
                     {
+                        if (tooLarge)
+                        {
+                            AppConfig.GetInstance.LL.LogWarnMessage("_SuspiciousFileSize",
+                                $"{svc.ServiceName} | {FileChecker.GetFileSize(svc.LinkedServiceFile.FileSize)}");
+                        }
+                        else
+                        {
+                            AppConfig.GetInstance.LL.LogCautionMessage("_Found", $"{svc.ServiceName} {svc.ServicePath}");
+                        }
+
                         risk += 3;
                         isMalicious = true;
                         svc.LinkedServiceFile.AnalysisResult = FileContentAnalysisResult.Malicious();
