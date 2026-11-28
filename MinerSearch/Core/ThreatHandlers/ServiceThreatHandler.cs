@@ -51,10 +51,11 @@ namespace MSearch.Core.Handlers
                 }
 
                 // Registry-only запись: SCM службу не знает (malware пишет ключ напрямую,
-                // Type=1, путь \??\C:\...). ServiceController в .NET ленив и в конструкторе
-                // НЕ падает для несуществующей службы, поэтому опрашиваем SCM явно.
+                // Type=1, путь \??\C:\...). Флаг выставлен сканером по InvalidOperationException
+                // из ServiceController.Status; проверка через GetServiceStartType не годится —
+                // она молча падает в чтение Start из реестра и всегда "знает" службу.
                 if (ServiceRegistryKeyExists(svc.ServiceName)
-                    && !ScmKnowsService(svc.ServiceName))
+                    && !svc.ScmKnowsService)
                 {
                     if (svc.ShouldQuarantineService) return HandleRegistryOnlyService(svc, decision);
                     if (svc.ShouldDeleteService) return HandleDeleteRegistryOnlyService(svc, decision);
@@ -474,23 +475,6 @@ namespace MSearch.Core.Handlers
             using (var key = Registry.LocalMachine.OpenSubKey(MSData.GetInstance.queries["ServicesBase"] + "\\" + serviceName))
             {
                 return key != null;
-            }
-        }
-
-        /// <summary>
-        /// Whether SCM knows this service. OpenService fails (E_FAIL / ERROR_SERVICE_DOES_NOT_EXIST)
-        /// for registry-only entries created directly under the Services key.
-        /// </summary>
-        static bool ScmKnowsService(string serviceName)
-        {
-            try
-            {
-                NativeServiceController.GetServiceStartType(serviceName);
-                return true;
-            }
-            catch
-            {
-                return false;
             }
         }
 

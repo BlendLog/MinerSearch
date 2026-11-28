@@ -26,7 +26,8 @@ namespace MSearch.Core.ThreatObjects
         public bool ShouldRestoreServiceDll { get; internal set; } // restore ServiceDll to original termsrv.dll
         public bool ShouldResetSddl { get; internal set; } // Сбросить SDDL службы к стандартному значению при очистке
         public bool ShouldRemoveFromSafeMode { get; internal set; } // Требуется удалить запись из SafeBoot
-        public bool SCMUnavailable { get; internal set; }  // UnauthorizedAccessException / Win32Exception(5)
+        public bool SCMUnavailable { get; internal set; }  // SCM не отвечает: InvalidOperationException (служба не найдена), UnauthorizedAccessException / Win32Exception(5)
+        public bool ScmKnowsService { get; internal set; } = true; // false: ключ есть, но SCM службу не знает (registry-only запись)
         public bool HasUnsignedServiceDll { get; internal set; } // ServiceDll без подписи — неопределённость вредоносности
 
         public ServiceThreatObject(string serviceName, string servicePath, string servicePathWithArgs, ServiceControllerStatus status, bool hasInSafeMode, NativeServiceController.ServiceStartMode startMode) : base(ThreatObjectKind.Service, serviceName)

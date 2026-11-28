@@ -319,7 +319,8 @@ namespace MSearch.Core.ThreatAnalyzers
             {
                 svc.ShouldStopService = true;
                 svc.ShouldDeleteService = true;
-                svc.ShouldResetSddl = svc.SCMUnavailable || hasMaliciousSddl;
+                // SDDL есть только у службы, известной SCM: для registry-only ключа сбрасывать нечего
+                svc.ShouldResetSddl = (svc.SCMUnavailable && svc.ScmKnowsService) || hasMaliciousSddl;
             }
 
             // LinkedServiceFile уже залогирован в шапке службы; здесь остаётся ServiceDll,

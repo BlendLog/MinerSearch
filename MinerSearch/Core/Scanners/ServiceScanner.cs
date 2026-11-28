@@ -50,6 +50,7 @@ namespace MSearch.Core.Scanners
 
                     ServiceControllerStatus status = ServiceControllerStatus.Stopped;
                     bool scmUnavailable = false;
+                    bool scmKnowsService = true;
                     try
                     {
                         var sc = new ServiceController(serviceName);
@@ -61,7 +62,10 @@ namespace MSearch.Core.Scanners
 #if DEBUG
                         Console.WriteLine($"\t[DBG] \"{serviceName}\" SCM Unavailable (Invalid operation)");
 #endif
+                        // Status открывает службу: "not found" приходит сюда (ServiceController
+                        // оборачивает Win32 1060/1072 в InvalidOperationException) — SCM её не знает.
                         scmUnavailable = true;
+                        scmKnowsService = false;
                     }
                     catch (UnauthorizedAccessException)
                     {
@@ -137,7 +141,8 @@ namespace MSearch.Core.Scanners
                         startMode)
                     {
                         LinkedServiceFile = linkedFile,
-                        SCMUnavailable = scmUnavailable
+                        SCMUnavailable = scmUnavailable,
+                        ScmKnowsService = scmKnowsService
                     };
 
                     results.Add(serviceThreat);
