@@ -34,7 +34,9 @@ namespace MSearch.UI
             this.panelLanguageText = new System.Windows.Forms.Panel();
             this.labelLanguage = new System.Windows.Forms.Label();
             this.panelLanguageControl = new System.Windows.Forms.Panel();
-            this.comboLanguage = new System.Windows.Forms.ComboBox();
+            this.comboLanguage = new MSearch.UI.ThemeComboBox();
+            this.labelTheme = new System.Windows.Forms.Label();
+            this.comboTheme = new MSearch.UI.ThemeComboBox();
             this.panelStatisticsText = new System.Windows.Forms.Panel();
             this.labelStatistics = new System.Windows.Forms.Label();
             this.labelStatisticsHint = new System.Windows.Forms.Label();
@@ -113,20 +115,23 @@ namespace MSearch.UI
             this.rowsLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 180F));
             this.rowsLayout.Controls.Add(this.panelLanguageText, 0, 0);
             this.rowsLayout.Controls.Add(this.panelLanguageControl, 1, 0);
-            this.rowsLayout.Controls.Add(this.panelStatisticsText, 0, 1);
-            this.rowsLayout.Controls.Add(this.panelStatisticsControl, 1, 1);
-            this.rowsLayout.Controls.Add(this.panelAutoAcceptText, 0, 2);
-            this.rowsLayout.Controls.Add(this.panelAutoAcceptControl, 1, 2);
-            this.rowsLayout.Controls.Add(this.panelEulaText, 0, 3);
-            this.rowsLayout.Controls.Add(this.panelEulaControl, 1, 3);
+            this.rowsLayout.Controls.Add(this.labelTheme, 0, 1);
+            this.rowsLayout.Controls.Add(this.comboTheme, 1, 1);
+            this.rowsLayout.Controls.Add(this.panelStatisticsText, 0, 2);
+            this.rowsLayout.Controls.Add(this.panelStatisticsControl, 1, 2);
+            this.rowsLayout.Controls.Add(this.panelAutoAcceptText, 0, 3);
+            this.rowsLayout.Controls.Add(this.panelAutoAcceptControl, 1, 3);
+            this.rowsLayout.Controls.Add(this.panelEulaText, 0, 4);
+            this.rowsLayout.Controls.Add(this.panelEulaControl, 1, 4);
             this.rowsLayout.Dock = System.Windows.Forms.DockStyle.Fill;
             this.rowsLayout.Location = new System.Drawing.Point(24, 24);
             this.rowsLayout.Name = "rowsLayout";
-            this.rowsLayout.RowCount = 4;
-            this.rowsLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 90F));
-            this.rowsLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 90F));
-            this.rowsLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 90F));
-            this.rowsLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 90F));
+            this.rowsLayout.RowCount = 5;
+            this.rowsLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 64F));
+            this.rowsLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 64F));
+            this.rowsLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 84F));
+            this.rowsLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 84F));
+            this.rowsLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.rowsLayout.Size = new System.Drawing.Size(794, 372);
             this.rowsLayout.TabIndex = 0;
             // 
@@ -146,7 +151,7 @@ namespace MSearch.UI
             this.labelLanguage.AutoSize = true;
             this.labelLanguage.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.labelLanguage.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(36)))), ((int)(((byte)(45)))));
-            this.labelLanguage.Location = new System.Drawing.Point(0, 30);
+            this.labelLanguage.Location = new System.Drawing.Point(0, 22);
             this.labelLanguage.Name = "labelLanguage";
             this.labelLanguage.Size = new System.Drawing.Size(130, 19);
             this.labelLanguage.TabIndex = 0;
@@ -175,6 +180,27 @@ namespace MSearch.UI
             this.comboLanguage.Name = "comboLanguage";
             this.comboLanguage.Size = new System.Drawing.Size(170, 25);
             this.comboLanguage.TabIndex = 0;
+            //
+            // labelTheme
+            //
+            this.labelTheme.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.labelTheme.AutoSize = true;
+            this.labelTheme.Font = this.labelLanguage.Font;
+            this.labelTheme.ForeColor = this.labelLanguage.ForeColor;
+            this.labelTheme.Margin = new System.Windows.Forms.Padding(0);
+            this.labelTheme.Name = "labelTheme";
+            this.labelTheme.TabIndex = 2;
+            //
+            // comboTheme
+            //
+            this.comboTheme.Anchor = System.Windows.Forms.AnchorStyles.Right;
+            this.comboTheme.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.comboTheme.Font = this.comboLanguage.Font;
+            this.comboTheme.Margin = new System.Windows.Forms.Padding(0);
+            this.comboTheme.Name = "comboTheme";
+            this.comboTheme.Size = this.comboLanguage.Size;
+            this.comboTheme.TabIndex = 3;
+            this.comboTheme.SelectionChangeCommitted += new System.EventHandler(this.comboTheme_SelectionChangeCommitted);
             // 
             // panelStatisticsText
             // 
@@ -186,7 +212,7 @@ namespace MSearch.UI
             this.panelStatisticsText.Margin = new System.Windows.Forms.Padding(0);
             this.panelStatisticsText.Name = "panelStatisticsText";
             this.panelStatisticsText.Size = new System.Drawing.Size(614, 90);
-            this.panelStatisticsText.TabIndex = 2;
+            this.panelStatisticsText.TabIndex = 4;
             // 
             // labelStatistics
             // 
@@ -220,7 +246,7 @@ namespace MSearch.UI
             this.panelStatisticsControl.Margin = new System.Windows.Forms.Padding(0);
             this.panelStatisticsControl.Name = "panelStatisticsControl";
             this.panelStatisticsControl.Size = new System.Drawing.Size(180, 90);
-            this.panelStatisticsControl.TabIndex = 3;
+            this.panelStatisticsControl.TabIndex = 5;
             // 
             // toggleStatistics
             // 
@@ -245,7 +271,7 @@ namespace MSearch.UI
             this.panelAutoAcceptText.Margin = new System.Windows.Forms.Padding(0);
             this.panelAutoAcceptText.Name = "panelAutoAcceptText";
             this.panelAutoAcceptText.Size = new System.Drawing.Size(614, 90);
-            this.panelAutoAcceptText.TabIndex = 4;
+            this.panelAutoAcceptText.TabIndex = 6;
             // 
             // labelAutoAccept
             // 
@@ -279,7 +305,7 @@ namespace MSearch.UI
             this.panelAutoAcceptControl.Margin = new System.Windows.Forms.Padding(0);
             this.panelAutoAcceptControl.Name = "panelAutoAcceptControl";
             this.panelAutoAcceptControl.Size = new System.Drawing.Size(180, 90);
-            this.panelAutoAcceptControl.TabIndex = 5;
+            this.panelAutoAcceptControl.TabIndex = 7;
             // 
             // toggleAutoAccept
             // 
@@ -303,7 +329,7 @@ namespace MSearch.UI
             this.panelEulaText.Margin = new System.Windows.Forms.Padding(0);
             this.panelEulaText.Name = "panelEulaText";
             this.panelEulaText.Size = new System.Drawing.Size(614, 90);
-            this.panelEulaText.TabIndex = 6;
+            this.panelEulaText.TabIndex = 8;
             // 
             // labelEula
             // 
@@ -325,7 +351,7 @@ namespace MSearch.UI
             this.panelEulaControl.Margin = new System.Windows.Forms.Padding(0);
             this.panelEulaControl.Name = "panelEulaControl";
             this.panelEulaControl.Size = new System.Drawing.Size(180, 90);
-            this.panelEulaControl.TabIndex = 7;
+            this.panelEulaControl.TabIndex = 9;
             // 
             // buttonEula
             // 
@@ -387,7 +413,9 @@ namespace MSearch.UI
         private System.Windows.Forms.Panel panelLanguageText;
         private System.Windows.Forms.Label labelLanguage;
         private System.Windows.Forms.Panel panelLanguageControl;
-        private System.Windows.Forms.ComboBox comboLanguage;
+        private MSearch.UI.ThemeComboBox comboLanguage;
+        private System.Windows.Forms.Label labelTheme;
+        private MSearch.UI.ThemeComboBox comboTheme;
         private System.Windows.Forms.Panel panelStatisticsText;
         private System.Windows.Forms.Label labelStatistics;
         private System.Windows.Forms.Label labelStatisticsHint;

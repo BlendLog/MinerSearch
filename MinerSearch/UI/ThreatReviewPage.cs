@@ -180,6 +180,31 @@ namespace MSearch.UI
             }
         }
 
+        internal void RefreshRowColors()
+        {
+            foreach (DataGridViewRow row in dataGridReview.Rows)
+                if (row.Tag is ThreatDecision decision)
+                    StyleType(row, decision);
+        }
+
+        private static void StyleType(DataGridViewRow row, ThreatDecision decision)
+        {
+            var style = row.Cells[ColType].Style;
+            switch (decision.ObjectType)
+            {
+                case ScanObjectType.Malware:
+                    style.ForeColor = Theme.IsDark ? Theme.Danger : Color.Firebrick;
+                    break;
+                case ScanObjectType.Infected:
+                case ScanObjectType.Unsafe:
+                    style.ForeColor = Theme.IsDark ? Theme.Danger : Color.Red;
+                    break;
+                case ScanObjectType.Suspicious:
+                    style.ForeColor = Color.Orange;
+                    break;
+            }
+        }
+
         private void PopulateRows()
         {
             _rowActions.Clear();
@@ -206,19 +231,7 @@ namespace MSearch.UI
                 DataGridViewRow row = dataGridReview.Rows[rowIndex];
                 row.Tag = decision;
 
-                switch (decision.ObjectType)
-                {
-                    case ScanObjectType.Malware:
-                        row.Cells[ColType].Style.ForeColor = Color.Firebrick;
-                        break;
-                    case ScanObjectType.Infected:
-                    case ScanObjectType.Unsafe:
-                        row.Cells[ColType].Style.ForeColor = Color.Red;
-                        break;
-                    case ScanObjectType.Suspicious:
-                        row.Cells[ColType].Style.ForeColor = Color.Orange;
-                        break;
-                }
+                StyleType(row, decision);
 
                 ScanActionTypeUserSelected[] applicableActions = GetApplicableActions(decision.Target.Kind, decision.Target);
                 List<ScanActionTypeUserSelected> actions = new List<ScanActionTypeUserSelected>(applicableActions);

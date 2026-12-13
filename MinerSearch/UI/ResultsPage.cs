@@ -147,6 +147,12 @@ namespace MSearch.UI
                 StyleRow(dataGridResults.Rows[index]);
         }
 
+        internal void RefreshRowColors()
+        {
+            foreach (DataGridViewRow row in dataGridResults.Rows)
+                StyleRow(row);
+        }
+
         private void StyleRow(DataGridViewRow row)
         {
             if (row == null)
@@ -175,13 +181,13 @@ namespace MSearch.UI
                     break;
                 case ScanObjectType.Infected:
                 case ScanObjectType.Unsafe:
-                    row.Cells[0].Style.ForeColor = Color.Red;
+                    row.Cells[0].Style.ForeColor = Theme.IsDark ? Theme.Danger : Color.Red;
                     break;
                 case ScanObjectType.Suspicious:
                     row.Cells[0].Style.ForeColor = Color.Orange;
                     break;
                 case ScanObjectType.Rootkit:
-                    row.Cells[0].Style.ForeColor = Color.DarkRed;
+                    row.Cells[0].Style.ForeColor = Theme.IsDark ? Theme.Danger : Color.DarkRed;
                     break;
                 default:
                     row.Cells[0].Style.ForeColor = Theme.Text;
@@ -189,6 +195,7 @@ namespace MSearch.UI
             }
 
             DataGridViewCell actionCell = row.Cells[row.Cells.Count - 2];
+            actionCell.Style.ForeColor = Theme.Text;
             switch (result.RawAction)
             {
                 case ScanActionType.Cured:
@@ -196,23 +203,23 @@ namespace MSearch.UI
                 case ScanActionType.Quarantine:
                 case ScanActionType.Terminated:
                 case ScanActionType.Disabled:
-                    actionCell.Style.BackColor = Color.PaleGreen;
-                    break;
-                case ScanActionType.Skipped:
-                    actionCell.Style.BackColor = Color.White;
+                    actionCell.Style.BackColor = Theme.IsDark ? Color.FromArgb(30, 75, 58) : Color.PaleGreen;
                     break;
                 case ScanActionType.Error:
                 case ScanActionType.Active:
-                    actionCell.Style.BackColor = Color.LightSalmon;
+                    actionCell.Style.BackColor = Theme.IsDark ? Color.FromArgb(99, 46, 52) : Color.LightSalmon;
                     break;
                 case ScanActionType.Inaccessible:
-                    actionCell.Style.BackColor = Color.FromArgb(255, 248, 140, 248);
+                    actionCell.Style.BackColor = Theme.IsDark ? Color.FromArgb(85, 46, 82) : Color.FromArgb(248, 140, 248);
                     break;
                 case ScanActionType.LockedByAntivirus:
-                    actionCell.Style.BackColor = Color.FromArgb(255, 206, 190, 250);
+                    actionCell.Style.BackColor = Theme.IsDark ? Color.FromArgb(65, 53, 98) : Color.FromArgb(206, 190, 250);
                     break;
                 case ScanActionType.RebootPending:
-                    actionCell.Style.BackColor = Color.Khaki;
+                    actionCell.Style.BackColor = Theme.IsDark ? Color.FromArgb(88, 70, 32) : Color.Khaki;
+                    break;
+                default:
+                    actionCell.Style.BackColor = Theme.Card;
                     break;
             }
         }
@@ -310,7 +317,7 @@ namespace MSearch.UI
                 else
                 {
                     labelSummary.Text = L("_FinishNotAllThreatsNeutralized");
-                    labelSummary.ForeColor = Color.LightSalmon;
+                    labelSummary.ForeColor = Theme.Danger;
                 }
             }
             else

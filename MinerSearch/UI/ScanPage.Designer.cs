@@ -82,12 +82,12 @@ namespace MSearch.UI
             this.toggleShellStartup = new MSearch.ToggleSwitch();
             this.labelDepth = new System.Windows.Forms.Label();
             this.numericDepth = new System.Windows.Forms.NumericUpDown();
-            this.checkScanOnly = new System.Windows.Forms.CheckBox();
-            this.checkRemoveEmptyTasks = new System.Windows.Forms.CheckBox();
-            this.checkScanAllDrives = new System.Windows.Forms.CheckBox();
-            this.checkVerboseLog = new System.Windows.Forms.CheckBox();
+            this.checkScanOnly = new MSearch.UI.ThemeCheckBox();
+            this.checkRemoveEmptyTasks = new MSearch.UI.ThemeCheckBox();
+            this.checkScanAllDrives = new MSearch.UI.ThemeCheckBox();
+            this.checkVerboseLog = new MSearch.UI.ThemeCheckBox();
             this.selectiveBottom = new System.Windows.Forms.Panel();
-            this.checkFolder = new System.Windows.Forms.CheckBox();
+            this.checkFolder = new MSearch.UI.ThemeCheckBox();
             this.textFolder = new System.Windows.Forms.TextBox();
             this.buttonBrowse = new MSearch.UI.RoundButton();
             this.buttonStartSelective = new MSearch.UI.RoundButton();

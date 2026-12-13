@@ -8,11 +8,12 @@ using System.Windows.Forms;
 namespace MSearch.UI
 {
     /// <summary>
-    /// Settings page: language, statistics, auto-accept unknown threats, EULA.
+    /// Settings page: language, theme, statistics, auto-accept unknown threats, EULA.
     /// </summary>
     public partial class SettingsPage : UserControl
     {
         public event EventHandler LanguageChanged;
+        public event EventHandler ThemeChanged;
 
         private bool _loading;
 
@@ -75,6 +76,15 @@ namespace MSearch.UI
         private void comboLanguage_SelectedIndexChanged(object sender, EventArgs e)
         {
             LanguageBox_SelectedIndexChanged(sender, e);
+        }
+
+        private void comboTheme_SelectionChangeCommitted(object sender, EventArgs e)
+        {
+            if (comboTheme.SelectedIndex < 0)
+                return;
+
+            Theme.SetMode((ThemeMode)comboTheme.SelectedIndex);
+            ThemeChanged?.Invoke(this, EventArgs.Empty);
         }
 
         private void toggleStatistics_CheckedChanged(object sender, EventArgs e)
@@ -170,6 +180,12 @@ namespace MSearch.UI
         {
             labelTitle.Text = L("_FormSettings_Title");
             labelLanguage.Text = L("_Settings_Language");
+            labelTheme.Text = comboTheme.AccessibleName = L("_Settings_Theme");
+            comboTheme.Items.Clear();
+            comboTheme.Items.AddRange(new object[] {
+                L("_Theme_System"), L("_Theme_Light"), L("_Theme_Dark")
+            });
+            comboTheme.SelectedIndex = (int)Theme.Mode;
             labelStatistics.Text = L("_Settings_Statistics");
             labelStatisticsHint.Text = L("_Settings_StatisticsHint");
             labelAutoAccept.Text = L("_Settings_AutoAccept");

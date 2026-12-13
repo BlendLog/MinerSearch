@@ -2753,6 +2753,30 @@ Do you want to continue?
   <data name="_Results_Reboot_EN" xml:space="preserve">
     <value>Reboot</value>
   </data>
+  <data name="_Settings_Theme_RU" xml:space="preserve">
+    <value>Тема интерфейса</value>
+  </data>
+  <data name="_Settings_Theme_EN" xml:space="preserve">
+    <value>Interface theme</value>
+  </data>
+  <data name="_Theme_System_RU" xml:space="preserve">
+    <value>Системная</value>
+  </data>
+  <data name="_Theme_System_EN" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="_Theme_Light_RU" xml:space="preserve">
+    <value>Светлая</value>
+  </data>
+  <data name="_Theme_Light_EN" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="_Theme_Dark_RU" xml:space="preserve">
+    <value>Тёмная</value>
+  </data>
+  <data name="_Theme_Dark_EN" xml:space="preserve">
+    <value>Dark</value>
+  </data>
   <data name="_Settings_Language_RU" xml:space="preserve">
     <value>Язык интерфейса</value>
   </data>

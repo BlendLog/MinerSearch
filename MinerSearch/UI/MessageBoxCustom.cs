@@ -28,6 +28,7 @@ namespace MSearch
             ApplyAccentColor(titleColor);
             ApplyIcon(icon);
             GenerateButtons(buttons);
+            Theme.Apply(this);
         }
 
         /// <summary>
@@ -54,7 +55,7 @@ namespace MSearch
 
             // Тень у borderless-окна есть не на всех системах (Win10 её не рисует),
             // поэтому рамка диалога должна быть видимой сама по себе.
-            tableLayoutPanel1.BackColor = Color.FromArgb(160, 167, 178);
+            tableLayoutPanel1.BackColor = Theme.DialogBorder;
 
             ConstrainMessageWidth();
             AdjustHeightForMessage();

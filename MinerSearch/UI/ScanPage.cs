@@ -20,10 +20,18 @@ namespace MSearch.UI
 
         private bool _scanning;
         private bool _canStartSelective;
+        private readonly Rectangle _depthBounds;
 
         public ScanPage()
         {
             InitializeComponent();
+            _depthBounds = numericDepth.Bounds;
+            foreach (Control child in numericDepth.Controls)
+                if (!(child is TextBoxBase))
+                    child.Paint += PaintDepthArrows;
+            selectiveBottom.Paint += PaintFolderFrame;
+            textFolder.GotFocus += delegate { selectiveBottom.Invalidate(); };
+            textFolder.LostFocus += delegate { selectiveBottom.Invalidate(); };
             InitializeStageToggles();
 
             if (!IsInDesignMode)
@@ -169,6 +177,65 @@ namespace MSearch.UI
             using (Pen pen = new Pen(Theme.Border))
             {
                 e.Graphics.DrawRectangle(pen, 0, 0, panel.Width - 1, panel.Height - 1);
+                if (panel == selectivePanel && Theme.IsDark)
+                {
+                    Rectangle depth = Rectangle.Inflate(numericDepth.Bounds, 3, 3);
+                    using (var fill = new SolidBrush(numericDepth.BackColor))
+                        e.Graphics.FillRectangle(fill, depth);
+                    e.Graphics.DrawRectangle(pen, depth);
+                }
+            }
+        }
+
+        internal void ApplyTheme()
+        {
+            BorderStyle border = Theme.IsDark ? BorderStyle.None : BorderStyle.Fixed3D;
+            numericDepth.BorderStyle = textFolder.BorderStyle = border;
+            numericDepth.Top = _depthBounds.Top + (_depthBounds.Height - numericDepth.Height) / 2;
+            selectivePanel.Invalidate();
+            textFolder.Top = (selectiveBottom.Height - textFolder.Height) / 2;
+            numericDepth.BackColor = Theme.IsDark ? Theme.Background : Theme.Card;
+            numericDepth.Invalidate(true);
+            LayoutFolderRow();
+            UpdateFolderColors();
+            UpdateStartSelectiveState();
+        }
+
+        private void UpdateFolderColors()
+        {
+            textFolder.BackColor = Theme.IsDark && textFolder.Enabled ? Theme.Background : Theme.Card;
+            buttonBrowse.BackColor = Theme.IsDark ? Theme.Track : Theme.Card;
+            selectiveBottom.Invalidate();
+        }
+
+        private void PaintFolderFrame(object sender, PaintEventArgs e)
+        {
+            if (!Theme.IsDark)
+                return;
+
+            Rectangle bounds = Rectangle.Inflate(textFolder.Bounds, 4, 3);
+            using (var fill = new SolidBrush(textFolder.BackColor))
+                e.Graphics.FillRectangle(fill, bounds);
+            using (var pen = new Pen(textFolder.Focused ? Theme.Accent : Theme.Border))
+                e.Graphics.DrawRectangle(pen, bounds);
+        }
+
+        private void PaintDepthArrows(object sender, PaintEventArgs e)
+        {
+            if (!Theme.IsDark)
+                return;
+
+            var buttons = (Control)sender;
+            int x = buttons.Width / 2;
+            int half = buttons.Height / 2;
+            e.Graphics.Clear(Theme.Track);
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            using (var pen = new Pen(buttons.Enabled ? Theme.Text : Theme.Muted, 1.4f))
+            {
+                int y = half / 2;
+                e.Graphics.DrawLines(pen, new[] { new Point(x - 3, y + 1), new Point(x, y - 2), new Point(x + 3, y + 1) });
+                y += half;
+                e.Graphics.DrawLines(pen, new[] { new Point(x - 3, y - 1), new Point(x, y + 2), new Point(x + 3, y - 1) });
             }
         }
 
@@ -207,8 +274,9 @@ namespace MSearch.UI
             if (right <= left)
                 return;
 
-            textFolder.Left = left;
-            textFolder.Width = right - left;
+            int inset = Theme.IsDark ? 4 : 0;
+            textFolder.Left = left + inset;
+            textFolder.Width = Math.Max(1, right - left - 2 * inset);
         }
 
         private void OnModeCardClicked(ScanMode mode)
@@ -333,9 +401,9 @@ namespace MSearch.UI
 
             // Enabled = false рисует текст собственным цветом WinForms (ForeColor
             // игнорируется), поэтому блокируем логически и задаём цвета сами.
-            buttonStartSelective.BackColor = enabled ? Theme.Accent : Color.Gray;
-            buttonStartSelective.ForeColor = enabled ? Color.White : Color.DarkGray;
-            buttonStartSelective.FlatAppearance.MouseOverBackColor = enabled ? Color.Empty : Color.Gray;
+            buttonStartSelective.BackColor = enabled ? Theme.Accent : Theme.DisabledBackground;
+            buttonStartSelective.ForeColor = enabled ? Color.White : Theme.DisabledText;
+            buttonStartSelective.FlatAppearance.MouseOverBackColor = enabled ? Color.Empty : Theme.DisabledBackground;
         }
 
         private void UpdateFolderControls()
@@ -343,6 +411,7 @@ namespace MSearch.UI
             bool enabled = checkFolder.Checked && !checkScanAllDrives.Checked;
             textFolder.Enabled = enabled;
             buttonBrowse.Enabled = enabled;
+            UpdateFolderColors();
             if (!enabled)
                 textFolder.Text = string.Empty;
         }
