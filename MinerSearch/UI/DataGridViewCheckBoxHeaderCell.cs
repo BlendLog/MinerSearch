@@ -57,12 +57,31 @@ namespace MSearch.UI
             else if (_checkState == CheckState.Indeterminate)
                 state |= ButtonState.Inactive;
 
-            ControlPaint.DrawCheckBox(graphics, checkboxRect, state);
+            if (Theme.IsDark)
+            {
+                using (var fill = new SolidBrush(_checkState == CheckState.Unchecked ? Theme.Card : Theme.Accent))
+                using (var outline = new Pen(Theme.Muted))
+                {
+                    graphics.FillRectangle(fill, checkboxRect);
+                    graphics.DrawRectangle(outline, checkboxRect);
+                }
+                if (_checkState == CheckState.Checked)
+                {
+                    using (var pen = new Pen(Color.White, 2))
+                        graphics.DrawLines(pen, new[] {
+                            new Point(_location.X + 3, _location.Y + 7),
+                            new Point(_location.X + 6, _location.Y + 10),
+                            new Point(_location.X + 11, _location.Y + 4)
+                        });
+                }
+            }
+            else
+                ControlPaint.DrawCheckBox(graphics, checkboxRect, state);
 
             if (_checkState == CheckState.Indeterminate)
             {
                 Rectangle inner = Rectangle.Inflate(checkboxRect, -4, -4);
-                graphics.FillRectangle(Brushes.Gray, inner);
+                graphics.FillRectangle(Theme.IsDark ? Brushes.White : Brushes.Gray, inner);
             }
 
             // Draw text manually to avoid overlap
@@ -78,13 +97,12 @@ namespace MSearch.UI
                         cellBounds.Height
                     );
 
-                    StringFormat sf = new StringFormat
+                    using (StringFormat sf = new StringFormat
                     {
                         LineAlignment = StringAlignment.Center,
                         Alignment = StringAlignment.Near
-                    };
-
-                    graphics.DrawString(headerText, cellStyle.Font, textBrush, textRect, sf);
+                    })
+                        graphics.DrawString(headerText, cellStyle.Font, textBrush, textRect, sf);
                 }
             }
         }

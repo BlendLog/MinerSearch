@@ -96,6 +96,13 @@ namespace MSearch
             InvalidateCache();
         }
 
+        protected override void OnBackColorChanged(EventArgs e)
+        {
+            base.OnBackColorChanged(e);
+            _cachedW = 0;
+            InvalidateCache();
+        }
+
         protected override void OnPaint(PaintEventArgs e)
         {
             if (_isCompositionEnabled && _cachedBitmap != null)
@@ -163,7 +170,7 @@ namespace MSearch
         private void DrawBackground(Graphics g, int w, int h)
         {
             var path = GetRoundedRectPath(w, h);
-            using (var brush = new SolidBrush(Color.FromArgb(245, 245, 245)))
+            using (var brush = new SolidBrush(BackColor))
                 g.FillPath(brush, path);
         }
 

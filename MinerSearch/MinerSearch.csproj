@@ -191,6 +191,8 @@
       <DependentUpon>QuarantinePage.cs</DependentUpon>
     </Compile>
     <Compile Include="UI\QuarantineConsoleHandler.cs" />
+    <Compile Include="UI\ThemeComboBox.cs" />
+    <Compile Include="UI\ThemeCheckBox.cs" />
     <Compile Include="UI\RoundButton.cs">
       <SubType>Component</SubType>
     </Compile>
