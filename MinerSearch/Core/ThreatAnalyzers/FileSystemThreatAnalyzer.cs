@@ -197,9 +197,12 @@ namespace MSearch.Core.ThreatAnalyzers
                 }
                 else if (sigAnalysisResult.IsAccessDenied)
                 {
-                    var decision = new ThreatDecision(fileThreat, riskLevel: 1, ScanObjectType.Suspicious);
-                    decision.ActionType = ScanActionType.Skipped;
-                    yield return decision;
+                    if (!FileSystemManager.IsProtectedStoreFile(filePath))
+                    {
+                        var decision = new ThreatDecision(fileThreat, riskLevel: 1, ScanObjectType.Suspicious);
+                        decision.ActionType = ScanActionType.Skipped;
+                        yield return decision;
+                    }
                 }
                 yield break;
             }
@@ -254,9 +257,12 @@ namespace MSearch.Core.ThreatAnalyzers
             }
             else if (otherAnalysisResult.IsAccessDenied)
             {
-                var decision = new ThreatDecision(fileThreat, riskLevel: 1, ScanObjectType.Suspicious);
-                decision.ActionType = ScanActionType.Skipped;
-                yield return decision;
+                if (!FileSystemManager.IsProtectedStoreFile(filePath))
+                {
+                    var decision = new ThreatDecision(fileThreat, riskLevel: 1, ScanObjectType.Suspicious);
+                    decision.ActionType = ScanActionType.Skipped;
+                    yield return decision;
+                }
             }
         }
 

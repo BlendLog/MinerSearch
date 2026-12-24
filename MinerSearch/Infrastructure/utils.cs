@@ -2709,6 +2709,37 @@ namespace MSearch
             return tag == Native.IO_REPARSE_TAG_APPEXECLINK;
         }
 
+        internal static bool IsProtectedStorePath(string path)
+        {
+            string normalized = MSData.NormalizeKnownPath(path);
+            if (normalized.Length < 3 || normalized[1] != ':' || normalized[2] != '\\')
+                return false;
+
+            string relative = normalized.Substring(3);
+            return relative.StartsWith(@"XboxGames\", StringComparison.OrdinalIgnoreCase) ||
+                   relative.StartsWith(@"WindowsApps\", StringComparison.OrdinalIgnoreCase) ||
+                   relative.StartsWith(@"Program Files\WindowsApps\", StringComparison.OrdinalIgnoreCase) ||
+                   relative.StartsWith(@"Program Files (x86)\WindowsApps\", StringComparison.OrdinalIgnoreCase);
+        }
+
+        internal static bool IsProtectedStoreFile(string path)
+        {
+            return HasGamingProtectionEa(path) || IsProtectedStorePath(path);
+        }
+
+        private static bool HasGamingProtectionEa(string path)
+        {
+            try
+            {
+                return NativeFileOperations.HasExtendedAttribute(path, "$Kernel.Gaming.Encrypted") ||
+                       NativeFileOperations.HasExtendedAttribute(path, "$Kernel.Gaming.Locked");
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         internal static bool IsOnlyInvisibleCharacters(string input)
         {
             // Расширенный набор: zero-width chars, bidi controls, word joiners, narrow spaces, BOM
