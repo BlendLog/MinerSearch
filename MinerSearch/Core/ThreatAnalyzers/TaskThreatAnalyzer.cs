@@ -83,6 +83,20 @@ namespace MSearch.Core.ThreatAnalyzers
 
             AppConfig.GetInstance.LL.LogMessage("[#]", "_Scanning", $"{taskObj.Info.Name} | {taskObj.Info.Path} | {GetPrincipalLogText(taskObj.Info)}", ConsoleColor.White);
 
+            string actionPath = Environment.ExpandEnvironmentVariables((action.Path ?? string.Empty).Trim().Trim('"'));
+            if (!string.IsNullOrEmpty(actionPath) &&
+                MSData.GetInstance.IsKnownMaliciousPath(actionPath))
+            {
+                risk += 3;
+                taskObj.ActionDeleteTask = true;
+                taskObj.DetectionReasonRes = "_Malic1ousTask";
+
+                if (taskObj.LinkedFile != null)
+                {
+                    MarkFileForAction(taskObj.LinkedFile);
+                }
+            }
+
             if (taskObj.Info.Name.StartsWith(MSData.GetInstance.SysFileName[17], StringComparison.Ordinal))
             {
                 risk += 3;

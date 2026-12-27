@@ -817,6 +817,15 @@ namespace MSearch.Core
                     {
                         if (action == null) continue;
 
+                        if (!string.IsNullOrEmpty(action.Path))
+                        {
+                            string expandedActionPath = Environment.ExpandEnvironmentVariables(action.Path.Trim().Trim('"'));
+                            if (MSData.GetInstance.IsKnownMaliciousPath(expandedActionPath))
+                            {
+                                return true;
+                            }
+                        }
+
                         if (!string.IsNullOrEmpty(action.Path) &&
                             (MSData.GetInstance.ContainsKnownMaliciousDir(action.Path) ||
                              MSData.GetInstance.IsUnderKnownMaliciousDir(action.Path)))

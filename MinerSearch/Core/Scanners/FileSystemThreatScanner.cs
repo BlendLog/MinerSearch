@@ -19,6 +19,11 @@ namespace MSearch.Core.Scanners
     /// </summary>
     public class FileSystemThreatScanner : IThreatScanner
     {
+        private static readonly string[] ScriptExtensions =
+        {
+            ".ps1", ".psm1", ".psd1", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh", ".hta"
+        };
+
         public IEnumerable<IThreatObject> Scan(CancellationToken token)
         {
             var results = new List<IThreatObject>();
@@ -31,7 +36,7 @@ namespace MSearch.Core.Scanners
             ScanBloatedFiles(results, token);
             ScanCommonAppDataFiles(results, token);
             ScanSpecificLocations(results, token);
-            ScanUserCaches(results, token);
+            ScanExecBadLocation(results, token);
 
             return results;
         }
@@ -418,7 +423,7 @@ namespace MSearch.Core.Scanners
             }
         }
 
-        private void ScanUserCaches(List<IThreatObject> results, CancellationToken token)
+        private void ScanExecBadLocation(List<IThreatObject> results, CancellationToken token)
         {
             foreach (string cachesDir in MSData.GetInstance.exeForbiddenDirs)
             {
@@ -435,7 +440,7 @@ namespace MSearch.Core.Scanners
 
                         ScanActivity.Report(filePath);
 
-                        bool isScript = filePath.EndsWith(".ps1", StringComparison.OrdinalIgnoreCase);
+                        bool isScript = IsScriptFile(filePath);
                         if (!isScript && !FileChecker.IsExecutableWithFallback(filePath))
                             continue;
 
@@ -455,7 +460,7 @@ namespace MSearch.Core.Scanners
 
                             results.Add(new FileThreatObject(filePath, Path.GetFileName(filePath), scriptSize, "", "", scriptHash, WinVerifyTrustResult.FileNotSigned)
                             {
-                                SourceTag = "caches_script"
+                                SourceTag = "bad_location_script"
                             });
                             continue;
                         }
@@ -479,7 +484,7 @@ namespace MSearch.Core.Scanners
 
                         var fileThreat = new FileThreatObject(filePath, Path.GetFileName(filePath), fileSize, originalName, description, hash, trustResult)
                         {
-                            SourceTag = "caches_exec"
+                            SourceTag = "bad_location_exec"
                         };
 
                         results.Add(fileThreat);
@@ -494,6 +499,15 @@ namespace MSearch.Core.Scanners
                     AppConfig.GetInstance.LL.LogErrorMessage("_Error", ex);
                 }
             }
+        }
+
+        private static bool IsScriptFile(string filePath)
+        {
+            if (ScriptExtensions.Any(ext => filePath.EndsWith(ext, StringComparison.OrdinalIgnoreCase)))
+                return true;
+
+            return MSData.GetInstance.batchExtensions.Any(
+                ext => filePath.EndsWith(ext, StringComparison.OrdinalIgnoreCase));
         }
     }
 }

@@ -545,6 +545,8 @@ namespace DBase
 		@"\\?\" + Drive.Letter + Bfs.Create("sywShLEvd47l1V50+w0PDhN6YEXR43BUPjE+2S1qwK4=", "lkOGpVbrxkmnZ6HhWsbQSyC+Xa4dBfzf2onxFxapKlc=", "KFMNmJplU2TX0+dfWpIsgw=="), //:\Users\Public\script.vbs
 		@"\\?\" + Drive.Letter + Bfs.Create("l1IRdumaC3qT134E+houQdwMmAqh7se62IN1yTjRrPh+zgGiHJzCJ9qz4po1iN0VFopm8XLRQ39H/zDXvVhfHdxsm39KkDKBFC3lsJHKh6WZQZ6NdNI9JaXYqe8c59V+", "6V9ZPktPDR5CGo8UgSO/JpbjMSq3mgUbUrvPJi4DB84=", "YZk0UGrBdATfFXrn1sOmow=="), //:\ProgramData\WindowsService.{D20EA4E1-3957-11D2-A40B-0C5020524153}\UserOOBEBroker.exe
 		@"\\?\" + Drive.Letter + Bfs.Create("EUogGugYQiPGLuL5D+7ZDvGPqHxlCBl6K4yhKrbpT2c1AMBjjFht0blb208BIFxo/4UFni+nE+brlYtKYc99vOpJcnmZNTYPYUNl/wk3bUsdYUtqGrN+U/vcy+CjmlvY", "AmqBuoJPZqygBRCYfEQ6URPGRMtkzzL2lYzZnTqHISE=", "RTL8+5ax6WHokv8gEZkgXQ=="), //:\ProgramData\Microsoft\wbem.{208D2C60-3AEA-1069-A2D7-08002B30309D}\WmiPrvSE.exe
+		@"\\?\" + Drive.Letter + Bfs.Create("VJzHdJepj5npJ7a+75/ae9MyiY85Rb+BKta+M/sWC1KwVOkAUbY8d6LqPLkSCfvd", "Q8H6AJA2ixqo2KV5uVS3dRGDfiUgtECczyEYfQ9JYJc=", "/X12K7bxzoHcxtjzQN5uaw=="), //:\Windows\Media\Windows Media Listner.exe
+		@"\\?\" + Drive.Letter + Bfs.Create("rOQpvu8OLRXXheLLZ4Zi+cYzxhzarNu8v+8i4m6HT23LaWxCHsUrvZP5X5eAC1Zf", "QeMAAAklq6em+J11b2QJI4/VJo0nJWI8FcPAzxw41oc=", "PtUbjJ46aleSn89st3JLMw=="), //:\Windows\SysWOW64\SystemHostDiagnostics.exe
 		};
 
 
@@ -1608,6 +1610,7 @@ namespace DBase
             AddObfPath(exeForbiddenDirs, new StringBuilder("Lo").Append("ca").Append("lA").Append("pp").Append("Da").Append("ta").ToString(), false, "Mic?r?o?soft".Replace("?", ""), "Windo?ws".Replace("?", ""), "INetCook?ies".Replace("?", ""));
             AddObfPath(exeForbiddenDirs, "AppData", false, "Mi?cros?oft".Replace("?", ""), "Wi?ndo?ws".Replace("?", ""), "Cache?s".Replace("?", ""));
             AddObfPath(exeForbiddenDirs, "ProgramData", false, "Micros?oft".Replace("?", ""), "Win?d?ows".Replace("?", ""), "Ca?che?s".Replace("?", ""));
+            AddObfPath(exeForbiddenDirs, "windir", false, "Media".Replace("?", ""));
 
             AddObfPath(aclResetForbiddenDirs, "windir", false, "Sy?stem3?2".Replace("?", ""));
             AddObfPath(aclResetForbiddenDirs, "windir", false, "SysW?OW6?4".Replace("?", ""));

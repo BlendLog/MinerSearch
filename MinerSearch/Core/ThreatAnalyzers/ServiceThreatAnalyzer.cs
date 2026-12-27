@@ -127,6 +127,7 @@ namespace MSearch.Core.ThreatAnalyzers
             bool hasMshtaLauncher = normalized.Contains(MSData.GetInstance.SysFileName[39]);
 
             bool hasKnownMaliciousPath =
+                MSData.GetInstance.IsKnownMaliciousPath(svc.ServicePath) ||
                 MSData.GetInstance.ContainsKnownMaliciousDir(servicePathWithArgs) ||
                 MSData.GetInstance.IsUnderKnownMaliciousDir(svc.ServicePath);
 

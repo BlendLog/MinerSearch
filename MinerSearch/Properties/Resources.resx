@@ -2429,11 +2429,11 @@ Do you want to continue?
   <data name="_ProcessMshta_RU" xml:space="preserve">
     <value>Подозрительное использование mshta:</value>
   </data>
-  <data name="_ExecutableInUserCaches_EN" xml:space="preserve">
-    <value>Executable file in the user cache directory:</value>
+  <data name="_ExecutableInBadLocation_EN" xml:space="preserve">
+    <value>Executable file in a forbidden directory:</value>
   </data>
-  <data name="_ExecutableInUserCaches_RU" xml:space="preserve">
-    <value>Исполняемый файл в кэш-каталоге пользователя:</value>
+  <data name="_ExecutableInBadLocation_RU" xml:space="preserve">
+    <value>Исполняемый файл в запрещённом каталоге:</value>
   </data>
   <data name="_CachesScriptTask_EN" xml:space="preserve">
     <value>Task runs a script from the Windows cache:</value>
@@ -2441,11 +2441,11 @@ Do you want to continue?
   <data name="_CachesScriptTask_RU" xml:space="preserve">
     <value>Задача запускает скрипт из кэша Windows:</value>
   </data>
-  <data name="_ScriptInUserCaches_EN" xml:space="preserve">
-    <value>PowerShell script in the user cache directory:</value>
+  <data name="_ScriptInBadLocation_EN" xml:space="preserve">
+    <value>Script in a forbidden directory:</value>
   </data>
-  <data name="_ScriptInUserCaches_RU" xml:space="preserve">
-    <value>Скрипт PowerShell в кэш-каталоге пользователя:</value>
+  <data name="_ScriptInBadLocation_RU" xml:space="preserve">
+    <value>Скрипт в запрещённом каталоге:</value>
   </data>
   <data name="_PowerShellScriptMalicious_EN" xml:space="preserve">
     <value>Malicious PowerShell script:</value>

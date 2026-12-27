@@ -132,9 +132,9 @@ namespace MSearch.Core.ThreatAnalyzers
                 yield break;
             }
 
-            if (fileThreat.SourceTag == "caches_exec")
+            if (fileThreat.SourceTag == "bad_location_exec")
             {
-                AppConfig.GetInstance.LL.LogWarnMediumMessage("_ExecutableInUserCaches", filePath);
+                AppConfig.GetInstance.LL.LogWarnMediumMessage("_ExecutableInBadLocation", filePath);
                 fileThreat.ShouldMoveFileToQuarantine = true;
                 fileThreat.ShouldDisableExecute = true;
 
@@ -144,9 +144,9 @@ namespace MSearch.Core.ThreatAnalyzers
                 yield break;
             }
 
-            if (fileThreat.SourceTag == "caches_script")
+            if (fileThreat.SourceTag == "bad_location_script")
             {
-                AppConfig.GetInstance.LL.LogWarnMediumMessage("_ScriptInUserCaches", filePath);
+                AppConfig.GetInstance.LL.LogWarnMediumMessage("_ScriptInBadLocation", filePath);
                 fileThreat.ShouldMoveFileToQuarantine = true;
 
                 var decision = new ThreatDecision(fileThreat, riskLevel: 2, ScanObjectType.Suspicious);

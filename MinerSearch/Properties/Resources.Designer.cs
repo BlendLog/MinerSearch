@@ -1933,20 +1933,20 @@ namespace MSearch.Properties {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Executable file in the user cache directory:.
+        ///   Looks up a localized string similar to Executable file in a forbidden directory:.
         /// </summary>
-        internal static string _ExecutableInUserCaches_EN {
+        internal static string _ExecutableInBadLocation_EN {
             get {
-                return ResourceManager.GetString("_ExecutableInUserCaches_EN", resourceCulture);
+                return ResourceManager.GetString("_ExecutableInBadLocation_EN", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Исполняемый файл в кэш-каталоге пользователя:.
+        ///   Looks up a localized string similar to Исполняемый файл в запрещённом каталоге:.
         /// </summary>
-        internal static string _ExecutableInUserCaches_RU {
+        internal static string _ExecutableInBadLocation_RU {
             get {
-                return ResourceManager.GetString("_ExecutableInUserCaches_RU", resourceCulture);
+                return ResourceManager.GetString("_ExecutableInBadLocation_RU", resourceCulture);
             }
         }
         
@@ -6103,20 +6103,20 @@ namespace MSearch.Properties {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на PowerShell script in the user cache directory:.
+        ///   Looks up a localized string similar to Script in a forbidden directory:.
         /// </summary>
-        internal static string _ScriptInUserCaches_EN {
+        internal static string _ScriptInBadLocation_EN {
             get {
-                return ResourceManager.GetString("_ScriptInUserCaches_EN", resourceCulture);
+                return ResourceManager.GetString("_ScriptInBadLocation_EN", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Скрипт PowerShell в кэш-каталоге пользователя:.
+        ///   Looks up a localized string similar to Скрипт в запрещённом каталоге:.
         /// </summary>
-        internal static string _ScriptInUserCaches_RU {
+        internal static string _ScriptInBadLocation_RU {
             get {
-                return ResourceManager.GetString("_ScriptInUserCaches_RU", resourceCulture);
+                return ResourceManager.GetString("_ScriptInBadLocation_RU", resourceCulture);
             }
         }
         
