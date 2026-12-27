@@ -412,6 +412,9 @@ namespace DBase
                 "0e5aae11-a475-4c5b-ab00-c66de400274e",
                 "00bb2763-6a77-11d0-a535-00c04fd7d062",
                 "289af617-1cc3-42a6-926c-e6a863f0e3ba",
+                "5102d15a-1b90-4ece-9290-e1d8f2f416f4",
+                "3fe7a7fa-d9f0-4c10-9cb1-606256c20081",
+                "7c9790e7-4c13-40a7-b1f9-c197012d1899",
             };
 
 	public List<string> DisallowRunIgnoreList = new List<string>() {

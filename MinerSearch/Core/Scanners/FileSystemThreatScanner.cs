@@ -24,6 +24,12 @@ namespace MSearch.Core.Scanners
             ".ps1", ".psm1", ".psd1", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh", ".hta"
         };
 
+        private static readonly Regex VendorDirectoryRegex =
+            new Regex(@"^EzzVPN[A-Za-z0-9_-]*$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        private static readonly Regex UnsignedVendorExeRegex =
+            new Regex(@"^[a-z0-9]+(?:-[a-z0-9]+)+-[0-9a-f]{2}\.exe$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
         public IEnumerable<IThreatObject> Scan(CancellationToken token)
         {
             var results = new List<IThreatObject>();
@@ -32,6 +38,7 @@ namespace MSearch.Core.Scanners
             ScanLockedDirectories(results, token);
             ScanKnownFiles(results, token);
             ScanPatternBasedDirectories(results, token);
+            ScanUnsignedVendorDirectories(results, token);
             ScanDoubleDotDirectories(results, token);
             ScanBloatedFiles(results, token);
             ScanCommonAppDataFiles(results, token);
@@ -164,6 +171,97 @@ namespace MSearch.Core.Scanners
                     }
                 }
             }
+        }
+
+        private void ScanUnsignedVendorDirectories(List<IThreatObject> results, CancellationToken token)
+        {
+            var roots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            void AddRoot(string path)
+            {
+                if (!string.IsNullOrEmpty(path) && Directory.Exists(path))
+                    roots.Add(path);
+            }
+
+            AddRoot(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles));
+            AddRoot(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86));
+            AddRoot(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData));
+            AddRoot(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+            AddRoot(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
+
+            try
+            {
+                foreach (DriveInfo drive in DriveInfo.GetDrives())
+                {
+                    if (drive.DriveType == DriveType.Fixed && drive.IsReady)
+                        AddRoot(drive.RootDirectory.FullName);
+                }
+            }
+            catch { }
+
+            foreach (string root in roots)
+            {
+                token.ThrowIfCancellationRequested();
+
+                try
+                {
+                    foreach (string directory in Directory.EnumerateDirectories(root))
+                    {
+                        token.ThrowIfCancellationRequested();
+
+                        string directoryName = Path.GetFileName(directory);
+                        if (!VendorDirectoryRegex.IsMatch(directoryName))
+                            continue;
+
+                        if (!HasUnsignedVendorExe(directory, token))
+                            continue;
+
+                        ScanActivity.Report(directory);
+
+                        if (!MSData.GetInstance.obfStr1.Contains(directory, StringComparer.OrdinalIgnoreCase))
+                            MSData.GetInstance.obfStr1.Add(directory);
+
+                        results.Add(new DirectoryThreatObject(directory, directoryName, sourceTag: "obfStr1"));
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    if (LaunchOptions.GetInstance.verbose)
+                        AppConfig.GetInstance.LL.LogErrorMessage("_Error", ex);
+                }
+            }
+        }
+
+        private static bool HasUnsignedVendorExe(string directory, CancellationToken token)
+        {
+            try
+            {
+                foreach (string file in FileEnumerator.GetFiles(directory, "*.exe", 0, LaunchOptions.GetInstance.maxSubfolders, token))
+                {
+                    token.ThrowIfCancellationRequested();
+
+                    if (!UnsignedVendorExeRegex.IsMatch(Path.GetFileName(file)))
+                        continue;
+
+                    if (FileSystemManager.IsReparsePoint(file))
+                        continue;
+
+                    ScanActivity.Report(file);
+                    if (WinTrust.GetInstance.VerifyEmbeddedSignature(file, false) != WinVerifyTrustResult.Success)
+                        return true;
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch { }
+
+            return false;
         }
 
         /// <summary>
