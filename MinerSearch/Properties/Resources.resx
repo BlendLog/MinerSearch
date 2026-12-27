@@ -2813,6 +2813,12 @@ Do you want to continue?
   <data name="_About_DeviceId_EN" xml:space="preserve">
     <value>Device ID (click to copy)</value>
   </data>
+  <data name="_About_OfficialLink_RU" xml:space="preserve">
+    <value>Официальная страница</value>
+  </data>
+  <data name="_About_OfficialLink_EN" xml:space="preserve">
+    <value>Official page</value>
+  </data>
   <data name="_About_Disclaimer_RU" xml:space="preserve">
     <value>MinerSearch не является полноценной заменой антивируса. Программа выполняет дополнительную проверку системы и может удалять файлы. Используйте её на свой страх и риск.</value>
   </data>

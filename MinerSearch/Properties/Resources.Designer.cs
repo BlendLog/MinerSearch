@@ -79,6 +79,24 @@ namespace MSearch.Properties {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Official page.
+        /// </summary>
+        internal static string _About_OfficialLink_EN {
+            get {
+                return ResourceManager.GetString("_About_OfficialLink_EN", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Официальная страница.
+        /// </summary>
+        internal static string _About_OfficialLink_RU {
+            get {
+                return ResourceManager.GetString("_About_OfficialLink_RU", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на MinerSearch is not a complete replacement for an antivirus. The program performs an additional system check and may delete files. Use it at your own risk..
         /// </summary>
         internal static string _About_Disclaimer_EN {

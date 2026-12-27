@@ -272,6 +272,9 @@
     <Content Include="MinerSearch.ico" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="UI\AboutPage.resx">
+      <DependentUpon>AboutPage.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="UI\FormMain.resx">
       <DependentUpon>FormMain.cs</DependentUpon>
     </EmbeddedResource>

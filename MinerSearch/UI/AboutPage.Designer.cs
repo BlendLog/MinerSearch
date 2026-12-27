@@ -34,8 +34,9 @@ namespace MSearch.UI
             this.labelVersion = new System.Windows.Forms.Label();
             this.labelDeviceIdCaption = new System.Windows.Forms.Label();
             this.linkDeviceId = new System.Windows.Forms.LinkLabel();
-            this.linkTelegram = new System.Windows.Forms.LinkLabel();
+            this.linkOfficial = new System.Windows.Forms.LinkLabel();
             this.labelDisclaimer = new System.Windows.Forms.Label();
+            this.labelOfficialLinkCaption = new System.Windows.Forms.Label();
             this.rootLayout.SuspendLayout();
             this.panelCard.SuspendLayout();
             this.SuspendLayout();
@@ -74,11 +75,12 @@ namespace MSearch.UI
             // panelCard
             // 
             this.panelCard.BackColor = System.Drawing.Color.White;
+            this.panelCard.Controls.Add(this.labelOfficialLinkCaption);
             this.panelCard.Controls.Add(this.labelAppName);
             this.panelCard.Controls.Add(this.labelVersion);
             this.panelCard.Controls.Add(this.labelDeviceIdCaption);
             this.panelCard.Controls.Add(this.linkDeviceId);
-            this.panelCard.Controls.Add(this.linkTelegram);
+            this.panelCard.Controls.Add(this.linkOfficial);
             this.panelCard.Controls.Add(this.labelDisclaimer);
             this.panelCard.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panelCard.Location = new System.Drawing.Point(0, 54);
@@ -86,6 +88,7 @@ namespace MSearch.UI
             this.panelCard.Name = "panelCard";
             this.panelCard.Size = new System.Drawing.Size(842, 340);
             this.panelCard.TabIndex = 1;
+            this.panelCard.Paint += new System.Windows.Forms.PaintEventHandler(this.panelCard_Paint);
             // 
             // labelAppName
             // 
@@ -94,7 +97,7 @@ namespace MSearch.UI
             this.labelAppName.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(36)))), ((int)(((byte)(45)))));
             this.labelAppName.Location = new System.Drawing.Point(24, 22);
             this.labelAppName.Name = "labelAppName";
-            this.labelAppName.Size = new System.Drawing.Size(121, 25);
+            this.labelAppName.Size = new System.Drawing.Size(119, 25);
             this.labelAppName.TabIndex = 0;
             this.labelAppName.Text = "MinerSearch";
             // 
@@ -103,9 +106,9 @@ namespace MSearch.UI
             this.labelVersion.AutoSize = true;
             this.labelVersion.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.labelVersion.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(112)))), ((int)(((byte)(120)))), ((int)(((byte)(132)))));
-            this.labelVersion.Location = new System.Drawing.Point(24, 56);
+            this.labelVersion.Location = new System.Drawing.Point(25, 47);
             this.labelVersion.Name = "labelVersion";
-            this.labelVersion.Size = new System.Drawing.Size(90, 19);
+            this.labelVersion.Size = new System.Drawing.Size(82, 19);
             this.labelVersion.TabIndex = 1;
             this.labelVersion.Text = "labelVersion";
             // 
@@ -114,9 +117,9 @@ namespace MSearch.UI
             this.labelDeviceIdCaption.AutoSize = true;
             this.labelDeviceIdCaption.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.labelDeviceIdCaption.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(112)))), ((int)(((byte)(120)))), ((int)(((byte)(132)))));
-            this.labelDeviceIdCaption.Location = new System.Drawing.Point(24, 96);
+            this.labelDeviceIdCaption.Location = new System.Drawing.Point(26, 191);
             this.labelDeviceIdCaption.Name = "labelDeviceIdCaption";
-            this.labelDeviceIdCaption.Size = new System.Drawing.Size(260, 15);
+            this.labelDeviceIdCaption.Size = new System.Drawing.Size(119, 15);
             this.labelDeviceIdCaption.TabIndex = 2;
             this.labelDeviceIdCaption.Text = "labelDeviceIdCaption";
             // 
@@ -126,45 +129,54 @@ namespace MSearch.UI
             this.linkDeviceId.AutoSize = true;
             this.linkDeviceId.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.linkDeviceId.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(108)))), ((int)(((byte)(223)))));
-            this.linkDeviceId.Location = new System.Drawing.Point(24, 116);
+            this.linkDeviceId.Location = new System.Drawing.Point(25, 216);
             this.linkDeviceId.Name = "linkDeviceId";
-            this.linkDeviceId.Size = new System.Drawing.Size(150, 19);
+            this.linkDeviceId.Size = new System.Drawing.Size(289, 19);
             this.linkDeviceId.TabIndex = 3;
             this.linkDeviceId.TabStop = true;
             this.linkDeviceId.Text = "00000000-0000-0000-0000-000000000000";
+            this.linkDeviceId.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkDeviceId_LinkClicked);
             // 
-            // linkTelegram
+            // linkOfficial
             // 
-            this.linkTelegram.ActiveLinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(108)))), ((int)(((byte)(223)))));
-            this.linkTelegram.AutoSize = true;
-            this.linkTelegram.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.linkTelegram.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(108)))), ((int)(((byte)(223)))));
-            this.linkTelegram.Location = new System.Drawing.Point(24, 158);
-            this.linkTelegram.Name = "linkTelegram";
-            this.linkTelegram.Size = new System.Drawing.Size(150, 19);
-            this.linkTelegram.TabIndex = 4;
-            this.linkTelegram.TabStop = true;
-            this.linkTelegram.Text = "t.me/MinerSearch_blog";
-            // 
+            this.linkOfficial.ActiveLinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(108)))), ((int)(((byte)(223)))));
+            this.linkOfficial.AutoSize = true;
+            this.linkOfficial.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.linkOfficial.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(108)))), ((int)(((byte)(223)))));
+            this.linkOfficial.Location = new System.Drawing.Point(25, 122);
+            this.linkOfficial.Name = "linkOfficial";
+            this.linkOfficial.Size = new System.Drawing.Size(164, 19);
+            this.linkOfficial.TabIndex = 4;
+            this.linkOfficial.TabStop = true;
+            this.linkOfficial.Text = "https://blendlog.github.io";
+            this.linkOfficial.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkOfficial_LinkClicked);
             // 
             // labelDisclaimer
             // 
             this.labelDisclaimer.AutoSize = true;
             this.labelDisclaimer.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.labelDisclaimer.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(112)))), ((int)(((byte)(120)))), ((int)(((byte)(132)))));
-            this.labelDisclaimer.Location = new System.Drawing.Point(24, 200);
+            this.labelDisclaimer.Location = new System.Drawing.Point(26, 296);
             this.labelDisclaimer.MaximumSize = new System.Drawing.Size(760, 0);
             this.labelDisclaimer.Name = "labelDisclaimer";
-            this.labelDisclaimer.Size = new System.Drawing.Size(760, 30);
+            this.labelDisclaimer.Size = new System.Drawing.Size(87, 15);
             this.labelDisclaimer.TabIndex = 6;
-
-            this.panelCard.Paint += new System.Windows.Forms.PaintEventHandler(this.panelCard_Paint);
-            this.linkDeviceId.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkDeviceId_LinkClicked);
-            this.linkTelegram.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkTelegram_LinkClicked);
             this.labelDisclaimer.Text = "labelDisclaimer";
             // 
+            // labelOfficialLinkCaption
+            // 
+            this.labelOfficialLinkCaption.AutoSize = true;
+            this.labelOfficialLinkCaption.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.labelOfficialLinkCaption.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(36)))), ((int)(((byte)(45)))));
+            this.labelOfficialLinkCaption.Location = new System.Drawing.Point(24, 97);
+            this.labelOfficialLinkCaption.Name = "labelOfficialLinkCaption";
+            this.labelOfficialLinkCaption.Size = new System.Drawing.Size(169, 19);
+            this.labelOfficialLinkCaption.TabIndex = 7;
+            this.labelOfficialLinkCaption.Text = "labelOfficialLinkCaption";
+            // 
             // AboutPage
-                        this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
+            // 
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
             this.Controls.Add(this.rootLayout);
             this.Name = "AboutPage";
@@ -186,7 +198,8 @@ namespace MSearch.UI
         private System.Windows.Forms.Label labelVersion;
         private System.Windows.Forms.Label labelDeviceIdCaption;
         private System.Windows.Forms.LinkLabel linkDeviceId;
-        private System.Windows.Forms.LinkLabel linkTelegram;
+        private System.Windows.Forms.LinkLabel linkOfficial;
         private System.Windows.Forms.Label labelDisclaimer;
+        private System.Windows.Forms.Label labelOfficialLinkCaption;
     }
 }
