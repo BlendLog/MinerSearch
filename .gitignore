@@ -383,3 +383,4 @@ FodyWeavers.xsd
 /AGENTS.md
 *.cfg
 /.qwenignore
+/.tokensave
