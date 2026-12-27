@@ -598,7 +598,7 @@ namespace MSearch.Core
                 AppConfig.GetInstance.LL.LogErrorMessage("_Error", ex);
             }
 
-            AppConfig.GetInstance.LL.LogJustDisplayMessage("\t\t", "_ScanCanceled", "\n", ConsoleColor.Yellow);
+            LocalizedLogger.LogScanCanceled();
 
             return Finish(result, stopwatch);
         }
