@@ -529,6 +529,14 @@ namespace MSearch.Core.Handlers
                     if (ServiceRegistryKeyExists(serviceName))
                         return HandleDeleteRegistryOnlyService(svc, decision);
 
+                    // Служба уже удалена (например, защитником) — и SCM, и ключ реестра отсутствуют.
+                    if (w32e.NativeErrorCode == 1060 || w32e.NativeErrorCode == 1072)
+                    {
+                        AppConfig.GetInstance.LL.LogSuccessMessage("_MaliciousService", serviceName, "_Deleted");
+                        decision.ActionType = ScanActionType.Deleted;
+                        return ApplyResult.Success;
+                    }
+
                     AppConfig.GetInstance.LL.LogErrorMessage("_ErrorCannotProceed", w32e, serviceName, "_ObjectType_Service");
                     decision.ApplyErrorMessage = w32e.Message;
                     decision.ActionType = ScanActionType.Error;
