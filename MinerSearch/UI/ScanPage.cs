@@ -369,6 +369,7 @@ namespace MSearch.UI
             cardSelective.Enabled = !scanning;
             buttonClearSelection.Enabled = !scanning;
             buttonStop.Enabled = scanning;
+            buttonStop.Visible = scanning;
 
             numericDepth.Enabled = !scanning;
             checkScanOnly.Enabled = !scanning;
