@@ -153,6 +153,7 @@ namespace DBase
 			new HashedString("8202ec5cbdc1e645fab61b419c328300",11), //adguard.com
 			new HashedString("daa0a654ae3dd4043c4aab6205a613dc",10), //ahnlab.com
 			new HashedString("be56cb5de3fd03b65b161145349ae105",13), //AlpineFile.ru
+			new HashedString("7c20bd8820739881f41f19051355edcf",15), //anti-miners.dev
 			new HashedString("d96d3881c78c18b33f00d3e366db2714",11), //antiscan.me
 			new HashedString("088b09b98efc9213de102758d1c8acea",9), //antiy.net
 			new HashedString("5ca9e4a942e008184f0656dc403485b7",7), //any.run

@@ -10,7 +10,7 @@ namespace netlib
             string url;
 
             if (endpoint == "primary")
-                url = "https://msch3295connect.ru/version.txt";
+                url = "https://anti-miners.dev/version.txt";
             else
                 url = "https://raw.githubusercontent.com/BlendLog/MinerSearch/refs/heads/master/version.txt";
 
