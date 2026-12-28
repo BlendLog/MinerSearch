@@ -13,8 +13,11 @@ namespace MSearch.UI
         public static readonly Color SidebarActive = Color.FromArgb(45, 108, 223);
         public static readonly Color SidebarHover = Color.FromArgb(38, 46, 61);
         public static readonly Color SidebarText = Color.FromArgb(198, 204, 214);
+        public static readonly Color DisabledSidebarText = Color.FromArgb(124, 134, 150);
 
         public static readonly Color Card = Color.White;
+        public static readonly Color DisabledText = Color.FromArgb(112, 120, 132);
+        public static readonly Color DisabledSurface = Color.FromArgb(224, 228, 234);
         public static readonly Color Border = Color.FromArgb(224, 228, 234);
         public static readonly Color Text = Color.FromArgb(31, 36, 45);
         public static readonly Color Muted = Color.FromArgb(112, 120, 132);

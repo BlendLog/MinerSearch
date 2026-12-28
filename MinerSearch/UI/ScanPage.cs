@@ -333,9 +333,9 @@ namespace MSearch.UI
 
             // Enabled = false рисует текст собственным цветом WinForms (ForeColor
             // игнорируется), поэтому блокируем логически и задаём цвета сами.
-            buttonStartSelective.BackColor = enabled ? Theme.Accent : Color.Gray;
-            buttonStartSelective.ForeColor = enabled ? Color.White : Color.DarkGray;
-            buttonStartSelective.FlatAppearance.MouseOverBackColor = enabled ? Color.Empty : Color.Gray;
+            buttonStartSelective.BackColor = enabled ? Theme.Accent : Theme.DisabledSurface;
+            buttonStartSelective.ForeColor = enabled ? Color.White : Theme.DisabledText;
+            buttonStartSelective.FlatAppearance.MouseOverBackColor = enabled ? Color.Empty : Theme.DisabledSurface;
         }
 
         private void UpdateFolderControls()

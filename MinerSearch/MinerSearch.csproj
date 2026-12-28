@@ -293,6 +293,9 @@
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
       <SubType>Designer</SubType>
     </EmbeddedResource>
+    <EmbeddedResource Include="UI\QuarantinePage.resx">
+      <DependentUpon>QuarantinePage.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="UI\ResultsPage.resx">
       <DependentUpon>ResultsPage.cs</DependentUpon>
     </EmbeddedResource>

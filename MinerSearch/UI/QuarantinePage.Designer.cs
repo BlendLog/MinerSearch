@@ -94,7 +94,7 @@ namespace MSearch.UI
             this.labelCount.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.labelCount.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.labelCount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(112)))), ((int)(((byte)(120)))), ((int)(((byte)(132)))));
-            this.labelCount.Location = new System.Drawing.Point(520, 17);
+            this.labelCount.Location = new System.Drawing.Point(509, 17);
             this.labelCount.Name = "labelCount";
             this.labelCount.Size = new System.Drawing.Size(190, 20);
             this.labelCount.TabIndex = 1;
@@ -104,13 +104,14 @@ namespace MSearch.UI
             // buttonRefresh
             // 
             this.buttonRefresh.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.buttonRefresh.BackColor = System.Drawing.Color.White;
+            this.buttonRefresh.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(228)))), ((int)(((byte)(234)))));
             this.buttonRefresh.CornerRadius = 6;
+            this.buttonRefresh.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(228)))), ((int)(((byte)(234)))));
             this.buttonRefresh.FlatAppearance.BorderSize = 0;
             this.buttonRefresh.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.buttonRefresh.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.buttonRefresh.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(36)))), ((int)(((byte)(45)))));
-            this.buttonRefresh.Location = new System.Drawing.Point(722, 10);
+            this.buttonRefresh.Location = new System.Drawing.Point(719, 10);
             this.buttonRefresh.Name = "buttonRefresh";
             this.buttonRefresh.Size = new System.Drawing.Size(120, 34);
             this.buttonRefresh.TabIndex = 2;
@@ -137,7 +138,6 @@ namespace MSearch.UI
             this.dataGridQuarantine.AllowUserToAddRows = false;
             this.dataGridQuarantine.AllowUserToDeleteRows = false;
             this.dataGridQuarantine.AllowUserToResizeRows = false;
-            this.dataGridQuarantine.AutoGenerateColumns = false;
             this.dataGridQuarantine.BackgroundColor = System.Drawing.Color.White;
             this.dataGridQuarantine.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dataGridQuarantine.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
@@ -181,14 +181,15 @@ namespace MSearch.UI
             // buttonRestore
             // 
             this.buttonRestore.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.buttonRestore.BackColor = System.Drawing.Color.White;
+            this.buttonRestore.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(228)))), ((int)(((byte)(234)))));
             this.buttonRestore.CornerRadius = 6;
             this.buttonRestore.Enabled = false;
+            this.buttonRestore.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(228)))), ((int)(((byte)(234)))));
             this.buttonRestore.FlatAppearance.BorderSize = 0;
             this.buttonRestore.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.buttonRestore.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.buttonRestore.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(36)))), ((int)(((byte)(45)))));
-            this.buttonRestore.Location = new System.Drawing.Point(512, 10);
+            this.buttonRestore.Location = new System.Drawing.Point(513, 10);
             this.buttonRestore.Name = "buttonRestore";
             this.buttonRestore.Size = new System.Drawing.Size(160, 38);
             this.buttonRestore.TabIndex = 0;
@@ -199,14 +200,15 @@ namespace MSearch.UI
             // buttonDelete
             // 
             this.buttonDelete.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.buttonDelete.BackColor = System.Drawing.Color.White;
+            this.buttonDelete.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(228)))), ((int)(((byte)(234)))));
             this.buttonDelete.CornerRadius = 6;
             this.buttonDelete.Enabled = false;
+            this.buttonDelete.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(228)))), ((int)(((byte)(234)))));
             this.buttonDelete.FlatAppearance.BorderSize = 0;
             this.buttonDelete.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.buttonDelete.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.buttonDelete.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(48)))), ((int)(((byte)(48)))));
-            this.buttonDelete.Location = new System.Drawing.Point(682, 10);
+            this.buttonDelete.Location = new System.Drawing.Point(679, 10);
             this.buttonDelete.Name = "buttonDelete";
             this.buttonDelete.Size = new System.Drawing.Size(160, 38);
             this.buttonDelete.TabIndex = 1;

@@ -301,7 +301,7 @@ namespace MSearch.UI
                 // переход всё равно отсекает ShowPage при _reviewActive.
                 pair.Value.ForeColor = enabled
                     ? (active ? Color.White : Theme.SidebarText)
-                    : Color.FromArgb(64, 64, 64);
+                    : Theme.DisabledSidebarText;
 
                 pair.Value.FlatAppearance.MouseOverBackColor = enabled
                     ? (active ? Theme.SidebarActive : Theme.SidebarHover)
@@ -316,7 +316,7 @@ namespace MSearch.UI
             // Enabled = false тоже рисует текст своим цветом, поэтому блокируем
             // логически: закрытие отменяет OnFormClosing при _reviewActive.
             buttonClose.Font = enabled ? _closeButtonFont : _closeButtonFontRegular;
-            buttonClose.ForeColor = enabled ? Theme.Sidebar : Color.Silver;
+            buttonClose.ForeColor = enabled ? Theme.Sidebar : Theme.DisabledText;
             // Сброс hover-подсветки: у недоступной кнопки она не нужна.
             buttonClose.BackColor = Theme.Background;
         }
