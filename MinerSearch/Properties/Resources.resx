@@ -2921,6 +2921,12 @@ Do you want to continue?
   <data name="_ReviewSkipAllBtn_EN" xml:space="preserve">
     <value>Skip all</value>
   </data>
+  <data name="_ReviewSkipAllWarning_RU" xml:space="preserve">
+    <value>Среди объектов есть вредоносные. Всё равно пропустить?</value>
+  </data>
+  <data name="_ReviewSkipAllWarning_EN" xml:space="preserve">
+    <value>There are malicious objects. Skip anyway?</value>
+  </data>
   <data name="_LogFileNotFound_EN" xml:space="preserve">
     <value>Log file not found</value>
   </data>

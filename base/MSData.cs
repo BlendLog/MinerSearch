@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace DBase
 {
@@ -1056,6 +1057,23 @@ namespace DBase
         public List<string> suspiciousUserDirs = new List<string>();
 
         public List<string> exeForbiddenDirs = new List<string>();
+
+        public string[] ScriptExtensions = new string[] {
+		Bfs.Create("yCWUBl6Bw0tGYuGPlilSWQ==", "1Qti6b90IckxIwesDv1OCklBHhqlyLnpjZMcZ/ib7EE=", "Er7ytdOXNG4wxzonVkQJNA=="), //.ps1
+		Bfs.Create("mLNQBWVxXEkAmvp8tOVzQA==", "K8naFmSnRXL565lEVz/0BHVdhPZ0f6PHu59dgMPiTS4=", "9GciP3lLAJeuXuNmf8X1Bg=="), //.psm1
+		Bfs.Create("3T98LvDu4+Bufr8e2JytTw==", "PiQvB9Ti937w/Cg+oEenkh3Q2Vb+Z6RakDLWN7G45W4=", "ZAl7pG/tzAXFxR0othmtcA=="), //.psd1
+		Bfs.Create("G9YnvLe8MfWL/FJCK2lAEg==", "heoC6MX8t/PVt2uQBQr+qfEzqq9Y4eLbGokbvRRhoWQ=", "nmhV/zya42Jnzoi1Kk6D7w=="), //.vbs
+		Bfs.Create("ynrFgWf1D430vJifmGgSMw==", "N0+uP/TTHMNJv7hFswUHAw1ahr7k9xGc8kF6UZ9ZW/o=", "I3vL1yj29t6Crnpijriq5g=="), //.vbe
+		Bfs.Create("/KRZiD2ZqtYwaLlpntK7ww==", "h8NX2+c+qEwG4LmoZQ9hVfgrBMZqqkGbccdIJPkyid4=", "8jTh6eonkSakNGS7Ygm2IA=="), //.js
+		Bfs.Create("el0dPRx+Okhy+C5y3uOydQ==", "5OSYmHZBsiFIYGKpueWmdbgdu4GHl8PrKm7KbTpoJLY=", "j2L2+wvuq/Q+Ug6cHND5QQ=="), //.jse
+		Bfs.Create("0/dbHlsrZJdCYZ7utXYIQA==", "+4EreMPVoRkyJrYcAQbHMbqociHvleFCoZHsYvYtwPk=", "0aquCLr3NR6brGLTvasuMA=="), //.wsf
+		Bfs.Create("NrYO38r7u1eev9uITQgnIw==", "z+p5LjVh9TRsvI8BFDpZxvdj7vSoo/MRJG+KvuQqGjU=", "5ZJE5ADVXIbiGON++jeo2A=="), //.wsh
+		Bfs.Create("DywLWROO2icI9gG9VIg+LA==", "UUI3/YGs8LnppobtQ4WA28vYdmkueDSSlCg6+mSQC8s=", "fP2thR4iogwi0vus4bK2MQ=="), //.hta
+		};
+
+        public Regex VendorDirectoryRegex = new Regex(@"^EzzVPN[A-Za-z0-9_-]*$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        public Regex UnsignedVendorExeRegex = new Regex(@"^[a-z0-9]+(?:-[a-z0-9]+)+-[0-9a-f]{2}\.exe$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
 
 	public Dictionary<string, string> conhostPatterns = new Dictionary<string, string>() {

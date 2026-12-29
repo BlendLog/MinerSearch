@@ -7,6 +7,7 @@ using MSearch.Core.ThreatObjects;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Threading;
 
@@ -857,6 +858,23 @@ namespace MSearch.Core
                         clsidKey = clsidKey.Substring(slashIndex + 1);
 
                     if (MSData.GetInstance.badClsidHandlers.Contains(clsidKey.Trim('{', '}'), StringComparer.OrdinalIgnoreCase))
+                        return true;
+                }
+
+                if (reg.NodeType == RegistryNodeType.Key &&
+                    reg.KeyPath != null &&
+                    reg.KeyPath.Contains(MSData.GetInstance.queries["appl0cker"]) &&
+                    MSData.GetInstance.badApplockerRules.Contains(Path.GetFileName(reg.KeyPath), StringComparer.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+
+                if (reg.NodeType == RegistryNodeType.Value &&
+                    reg.KeyPath != null &&
+                    reg.KeyPath.Equals(MSData.GetInstance.queries["ExplorerDisallowRun"], StringComparison.OrdinalIgnoreCase))
+                {
+                    string exeName = Path.GetFileName(reg.ValueData);
+                    if (!MSData.GetInstance.DisallowRunIgnoreList.Contains(exeName, StringComparer.OrdinalIgnoreCase))
                         return true;
                 }
 

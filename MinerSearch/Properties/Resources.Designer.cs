@@ -5221,6 +5221,24 @@ namespace MSearch.Properties {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на There are malicious objects. Skip anyway?.
+        /// </summary>
+        internal static string _ReviewSkipAllWarning_EN {
+            get {
+                return ResourceManager.GetString("_ReviewSkipAllWarning_EN", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Среди объектов есть вредоносные. Всё равно пропустить?.
+        /// </summary>
+        internal static string _ReviewSkipAllWarning_RU {
+            get {
+                return ResourceManager.GetString("_ReviewSkipAllWarning_RU", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Threat review.
         /// </summary>
         internal static string _ReviewTitle_EN {

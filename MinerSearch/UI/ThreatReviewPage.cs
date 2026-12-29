@@ -304,11 +304,34 @@ namespace MSearch.UI
 
         private void btnSkipAll_Click(object sender, EventArgs e)
         {
+            if (HasMaliciousDecisions())
+            {
+                DialogResult confirm = MessageBoxCustom.Show(
+                    L("_ReviewSkipAllWarning"),
+                    L("_ReviewTitle"),
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning);
+
+                if (confirm != DialogResult.Yes)
+                    return;
+            }
+
             dataGridReview.CancelEdit();
             ApplySkipAll();
 
             EventHandler handler = SkipAllRequested;
             if (handler != null) handler(this, EventArgs.Empty);
+        }
+
+        private bool HasMaliciousDecisions()
+        {
+            foreach (ThreatDecision decision in _decisions)
+            {
+                if (decision != null && decision.ObjectType == ScanObjectType.Malware)
+                    return true;
+            }
+
+            return false;
         }
 
         #endregion

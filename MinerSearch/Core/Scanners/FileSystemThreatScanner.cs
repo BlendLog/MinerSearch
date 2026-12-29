@@ -19,17 +19,6 @@ namespace MSearch.Core.Scanners
     /// </summary>
     public class FileSystemThreatScanner : IThreatScanner
     {
-        private static readonly string[] ScriptExtensions =
-        {
-            ".ps1", ".psm1", ".psd1", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh", ".hta"
-        };
-
-        private static readonly Regex VendorDirectoryRegex =
-            new Regex(@"^EzzVPN[A-Za-z0-9_-]*$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-
-        private static readonly Regex UnsignedVendorExeRegex =
-            new Regex(@"^[a-z0-9]+(?:-[a-z0-9]+)+-[0-9a-f]{2}\.exe$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-
         public IEnumerable<IThreatObject> Scan(CancellationToken token)
         {
             var results = new List<IThreatObject>();
@@ -210,7 +199,7 @@ namespace MSearch.Core.Scanners
                         token.ThrowIfCancellationRequested();
 
                         string directoryName = Path.GetFileName(directory);
-                        if (!VendorDirectoryRegex.IsMatch(directoryName))
+                        if (!MSData.GetInstance.VendorDirectoryRegex.IsMatch(directoryName))
                             continue;
 
                         if (!HasUnsignedVendorExe(directory, token))
@@ -244,7 +233,7 @@ namespace MSearch.Core.Scanners
                 {
                     token.ThrowIfCancellationRequested();
 
-                    if (!UnsignedVendorExeRegex.IsMatch(Path.GetFileName(file)))
+                    if (!MSData.GetInstance.UnsignedVendorExeRegex.IsMatch(Path.GetFileName(file)))
                         continue;
 
                     if (FileSystemManager.IsReparsePoint(file))
@@ -601,7 +590,7 @@ namespace MSearch.Core.Scanners
 
         private static bool IsScriptFile(string filePath)
         {
-            if (ScriptExtensions.Any(ext => filePath.EndsWith(ext, StringComparison.OrdinalIgnoreCase)))
+            if (MSData.GetInstance.ScriptExtensions.Any(ext => filePath.EndsWith(ext, StringComparison.OrdinalIgnoreCase)))
                 return true;
 
             return MSData.GetInstance.batchExtensions.Any(
