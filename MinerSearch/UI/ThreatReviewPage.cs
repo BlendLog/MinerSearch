@@ -413,6 +413,16 @@ namespace MSearch.UI
         {
             switch (kind)
             {
+                case ThreatObjectKind.File:
+                    FileThreatObject fileThreat = target as FileThreatObject;
+                    if (fileThreat != null &&
+                        fileThreat.AnalysisResult != null &&
+                        fileThreat.AnalysisResult.IsAccessDenied)
+                    {
+                        return new[] { ScanActionTypeUserSelected.Skip };
+                    }
+                    return new[] { ScanActionTypeUserSelected.Quarantine, ScanActionTypeUserSelected.Delete, ScanActionTypeUserSelected.Skip };
+
                 case ThreatObjectKind.Hosts:
                     return new[] { ScanActionTypeUserSelected.Cure, ScanActionTypeUserSelected.Delete, ScanActionTypeUserSelected.Skip };
 

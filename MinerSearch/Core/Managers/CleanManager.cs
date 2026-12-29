@@ -280,7 +280,7 @@ namespace MSearch.Core.Managers
 
         private void RecordResult(ThreatDecision decision, ApplyResult result)
         {
-            if (result == ApplyResult.NotApplicable || result == ApplyResult.Skipped)
+            if (result == ApplyResult.NotApplicable)
                 return;
 
             ScanActionType actionType = MapResultToActionType(result, decision);
@@ -331,6 +331,13 @@ namespace MSearch.Core.Managers
             if (result == ApplyResult.LockedByAntivirus && countedType)
             {
                 _state.IncrementNeutralizedThreats();
+            }
+
+            // Пропущенные решения (например, access-denied файлы при auto-accept) учитываем
+            // так же, как ApplySkippedDecisions из review.
+            if (result == ApplyResult.Skipped && countedType)
+            {
+                _state.IncrementSkippedThreats();
             }
         }
 
