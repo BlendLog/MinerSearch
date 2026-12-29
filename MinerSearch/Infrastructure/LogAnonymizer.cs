@@ -1,3 +1,4 @@
+using DBase;
 using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
@@ -11,6 +12,9 @@ namespace MSearch
         private const string UserPlaceholder = "<user>";
         private const string UploadCopyFolderPrefix = "MinerSearchUpload_";
         private const string ProfileListKey = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList";
+
+        private static HashSet<string> _hiddenProfileNames;
+        private static readonly object _hiddenProfilesLock = new object();
 
         // Встроенные аккаунты и служебные профили не содержат персональных данных.
         private static readonly string[] IgnoredNames =
@@ -163,6 +167,9 @@ namespace MSearch
 
         private static bool IsIgnored(string value)
         {
+            if (IsHiddenProfileName(value))
+                return true;
+
             foreach (string ignored in IgnoredNames)
             {
                 if (string.Equals(ignored, value, StringComparison.OrdinalIgnoreCase))
@@ -170,6 +177,53 @@ namespace MSearch
             }
 
             return false;
+        }
+
+        private static bool IsHiddenProfileName(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return false;
+
+            HashSet<string> names = _hiddenProfileNames;
+            if (names == null)
+            {
+                lock (_hiddenProfilesLock)
+                {
+                    if (_hiddenProfileNames == null)
+                        _hiddenProfileNames = LoadHiddenProfileNames();
+                    names = _hiddenProfileNames;
+                }
+            }
+
+            return names.Contains(value.Trim());
+        }
+
+        private static HashSet<string> LoadHiddenProfileNames()
+        {
+            HashSet<string> names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            try
+            {
+                using (RegistryKey key = Registry.LocalMachine.OpenSubKey(MSData.GetInstance.queries["SpecialAccountsUserList"]))
+                {
+                    if (key == null)
+                        return names;
+
+                    foreach (string name in key.GetValueNames())
+                    {
+                        try
+                        {
+                            object value = key.GetValue(name);
+                            if (value != null && Convert.ToInt32(value) == 0)
+                                names.Add(name);
+                        }
+                        catch { }
+                    }
+                }
+            }
+            catch { }
+
+            return names;
         }
 
         private static string RedactLine(string line, List<Replacement> replacements, StringBuilder builder)

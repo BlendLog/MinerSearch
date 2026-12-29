@@ -3019,6 +3019,13 @@ namespace MSearch
 
     public class OSExtensions
     {
+        private static readonly HashSet<string> VirtualSystemProfiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "DefaultAccount",
+            "WDAGUtilityAccount",
+            "defaultuser0"
+        };
+
         internal static bool IsWinPEEnv()
         {
             return
@@ -3166,7 +3173,9 @@ namespace MSearch
                 for (int i = 0; i < entriesRead; i++)
                 {
                     Native.USER_INFO_0 userInfo = (Native.USER_INFO_0)Marshal.PtrToStructure(current, typeof(Native.USER_INFO_0));
-                    users.Add(userInfo.Username);
+                    string userName = userInfo.Username;
+                    if (!VirtualSystemProfiles.Contains(userName))
+                        users.Add(userName);
                     current += Marshal.SizeOf(typeof(Native.USER_INFO_0));
                 }
 
