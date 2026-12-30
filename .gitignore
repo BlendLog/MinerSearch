@@ -371,6 +371,7 @@ FodyWeavers.xsd
 *.bin
 *.blend
 *.png
+!/MinerSearch/Resources/Icons/*.png
 *.blend1
 *.lnk
 /MinerSearch/.vscode

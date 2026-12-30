@@ -2741,6 +2741,12 @@ Do you want to continue?
   <data name="_Results_EmptyHint_EN" xml:space="preserve">
     <value>Start a scan on the Scan tab</value>
   </data>
+  <data name="_Results_LogDisabled_RU" xml:space="preserve">
+    <value>Лог отключен</value>
+  </data>
+  <data name="_Results_LogDisabled_EN" xml:space="preserve">
+    <value>Log disabled</value>
+  </data>
   <data name="_Results_OpenLog_RU" xml:space="preserve">
     <value>Открыть лог</value>
   </data>
@@ -2990,5 +2996,35 @@ No — choose a folder</value>
   </data>
   <data name="_Selective_VerboseLog_EN" xml:space="preserve">
     <value>Detailed log</value>
+  </data>
+  <data name="IconScan" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Icons\scan.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="IconScanActive" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Icons\scan_active.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="IconResults" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Icons\results.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="IconResultsActive" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Icons\results_active.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="IconQuarantine" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Icons\quarantine.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="IconQuarantineActive" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Icons\quarantine_active.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="IconSettings" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Icons\settings.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="IconSettingsActive" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Icons\settings_active.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="IconAbout" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Icons\about.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="IconAboutActive" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Icons\about_active.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
 </root>

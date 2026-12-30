@@ -1,5 +1,6 @@
 using MSearch.Core;
 using MSearch.Core.ThreatDecisions;
+using MSearch.Properties;
 using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
@@ -45,6 +46,7 @@ namespace MSearch.UI
 
         private readonly Dictionary<string, Button> _navButtons = new Dictionary<string, Button>();
         private string _activePageKey;
+        private bool _navigationEnabled = true;
 
         private bool _scanning;
         private bool _environmentPrepared;
@@ -99,6 +101,7 @@ namespace MSearch.UI
             _navButtons["settings"] = buttonNavSettings;
             _navButtons["about"] = buttonNavAbout;
 
+            InitializeNavigation();
             WirePageEvents();
             ShowPage(LaunchOptions.GetInstance.QuarantineMode ? "quarantine" : "scan");
             ApplyLanguage();
@@ -281,32 +284,57 @@ namespace MSearch.UI
             if (key == "quarantine" && IsHandleCreated)
                 RefreshQuarantine();
 
-            foreach (KeyValuePair<string, Button> pair in _navButtons)
+            foreach (string navKey in _navButtons.Keys)
+                UpdateNavigationButton(navKey, _navigationEnabled);
+        }
+
+        private void InitializeNavigation()
+        {
+            foreach (Button button in _navButtons.Values)
             {
-                bool active = pair.Key == key;
-                pair.Value.BackColor = active ? Theme.SidebarActive : Theme.Sidebar;
-                pair.Value.ForeColor = active ? Color.White : Theme.SidebarText;
-                pair.Value.FlatAppearance.MouseOverBackColor = active ? Theme.SidebarActive : Theme.SidebarHover;
+                button.TextImageRelation = TextImageRelation.ImageBeforeText;
+                button.ImageAlign = ContentAlignment.MiddleLeft;
+                button.TextAlign = ContentAlignment.MiddleLeft;
+                button.Padding = new Padding(20, 0, 0, 0);
+            }
+        }
+
+        private void UpdateNavigationButton(string key, bool enabled)
+        {
+            Button button;
+            if (!_navButtons.TryGetValue(key, out button))
+                return;
+
+            bool active = key == _activePageKey;
+            button.BackColor = active ? Theme.SidebarActive : Theme.Sidebar;
+            button.ForeColor = enabled
+                ? (active ? Color.White : Theme.SidebarText)
+                : Theme.DisabledSidebarText;
+            button.FlatAppearance.MouseOverBackColor = enabled
+                ? (active ? Theme.SidebarActive : Theme.SidebarHover)
+                : Theme.Sidebar;
+            button.Image = enabled ? GetNavigationIcon(key, active) : null;
+        }
+
+        private static Image GetNavigationIcon(string key, bool active)
+        {
+            switch (key)
+            {
+                case "scan": return active ? Resources.IconScanActive : Resources.IconScan;
+                case "results": return active ? Resources.IconResultsActive : Resources.IconResults;
+                case "quarantine": return active ? Resources.IconQuarantineActive : Resources.IconQuarantine;
+                case "settings": return active ? Resources.IconSettingsActive : Resources.IconSettings;
+                case "about": return active ? Resources.IconAboutActive : Resources.IconAbout;
+                default: return null;
             }
         }
 
         private void SetNavigationEnabled(bool enabled)
         {
-            foreach (KeyValuePair<string, Button> pair in _navButtons)
-            {
-                bool active = pair.Key == _activePageKey;
+            _navigationEnabled = enabled;
 
-                // Enabled = false заставляет WinForms рисовать текст своим цветом
-                // (ForeColor игнорируется), поэтому недоступность вкладок визуальная:
-                // переход всё равно отсекает ShowPage при _reviewActive.
-                pair.Value.ForeColor = enabled
-                    ? (active ? Color.White : Theme.SidebarText)
-                    : Theme.DisabledSidebarText;
-
-                pair.Value.FlatAppearance.MouseOverBackColor = enabled
-                    ? (active ? Theme.SidebarActive : Theme.SidebarHover)
-                    : Theme.Sidebar;
-            }
+            foreach (string navKey in _navButtons.Keys)
+                UpdateNavigationButton(navKey, enabled);
 
             buttonDonateSidebar.Enabled = enabled;
         }

@@ -229,7 +229,16 @@ namespace MSearch.UI
             labelEmpty.Visible = true;
             dataGridResults.Visible = false;
             buttonReboot.Visible = false;
-            buttonOpenLog.Enabled = Logger.HasScanLog;
+            SetOpenLogEnabled(Logger.HasScanLog);
+        }
+
+        private void SetOpenLogEnabled(bool enabled)
+        {
+            buttonOpenLog.Enabled = enabled;
+            buttonOpenLog.Text = L(LaunchOptions.GetInstance.no_logs ? "_Results_LogDisabled" : "_Results_OpenLog");
+            buttonOpenLog.BackColor = enabled ? Theme.DisabledSurface : Theme.Background;
+            buttonOpenLog.ForeColor = enabled ? Theme.Text : Theme.DisabledText;
+            buttonOpenLog.FlatAppearance.MouseOverBackColor = enabled ? Color.Empty : Theme.Background;
         }
 
         public void ShowResults(ScanWorkflowResult result, ScanMode mode)
@@ -264,7 +273,7 @@ namespace MSearch.UI
             labelEmpty.Text = L("_NoThreats");
 
             UpdateSummary();
-            buttonOpenLog.Enabled = Logger.HasScanLog;
+            SetOpenLogEnabled(Logger.HasScanLog);
         }
 
         private void UpdateSummary()
@@ -412,7 +421,7 @@ namespace MSearch.UI
             if (_colAction != null) _colAction.HeaderText = L("_DataGridHeader_Action");
             if (_colNote != null) _colNote.HeaderText = L("_DataGridHeader_Note");
 
-            buttonOpenLog.Text = L("_Results_OpenLog");
+            SetOpenLogEnabled(Logger.HasScanLog);
             buttonLogsFolder.Text = L("_ShowFolderLogs");
             buttonQuarantine.Text = L("_OpenQuarantine");
             buttonReboot.Text = L("_Results_Reboot");

@@ -5014,6 +5014,24 @@ namespace MSearch.Properties {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Log disabled.
+        /// </summary>
+        internal static string _Results_LogDisabled_EN {
+            get {
+                return ResourceManager.GetString("_Results_LogDisabled_EN", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Лог отключен.
+        /// </summary>
+        internal static string _Results_LogDisabled_RU {
+            get {
+                return ResourceManager.GetString("_Results_LogDisabled_RU", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Open log.
         /// </summary>
         internal static string _Results_OpenLog_EN {
@@ -8079,6 +8097,106 @@ namespace MSearch.Properties {
         internal static string _YesBtn_RU {
             get {
                 return ResourceManager.GetString("_YesBtn_RU", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет ресурс рисунка About.
+        /// </summary>
+        internal static System.Drawing.Bitmap IconAbout {
+            get {
+                object obj = ResourceManager.GetObject("IconAbout", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет ресурс рисунка AboutActive.
+        /// </summary>
+        internal static System.Drawing.Bitmap IconAboutActive {
+            get {
+                object obj = ResourceManager.GetObject("IconAboutActive", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет ресурс рисунка Quarantine.
+        /// </summary>
+        internal static System.Drawing.Bitmap IconQuarantine {
+            get {
+                object obj = ResourceManager.GetObject("IconQuarantine", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет ресурс рисунка QuarantineActive.
+        /// </summary>
+        internal static System.Drawing.Bitmap IconQuarantineActive {
+            get {
+                object obj = ResourceManager.GetObject("IconQuarantineActive", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет ресурс рисунка Results.
+        /// </summary>
+        internal static System.Drawing.Bitmap IconResults {
+            get {
+                object obj = ResourceManager.GetObject("IconResults", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет ресурс рисунка ResultsActive.
+        /// </summary>
+        internal static System.Drawing.Bitmap IconResultsActive {
+            get {
+                object obj = ResourceManager.GetObject("IconResultsActive", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет ресурс рисунка Scan.
+        /// </summary>
+        internal static System.Drawing.Bitmap IconScan {
+            get {
+                object obj = ResourceManager.GetObject("IconScan", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет ресурс рисунка ScanActive.
+        /// </summary>
+        internal static System.Drawing.Bitmap IconScanActive {
+            get {
+                object obj = ResourceManager.GetObject("IconScanActive", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет ресурс рисунка Settings.
+        /// </summary>
+        internal static System.Drawing.Bitmap IconSettings {
+            get {
+                object obj = ResourceManager.GetObject("IconSettings", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет ресурс рисунка SettingsActive.
+        /// </summary>
+        internal static System.Drawing.Bitmap IconSettingsActive {
+            get {
+                object obj = ResourceManager.GetObject("IconSettingsActive", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
             }
         }
     }
