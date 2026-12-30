@@ -2,6 +2,7 @@ using DBase;
 using Microsoft.Win32;
 using MSearch.Core.Managers;
 using MSearch.Core.Scanners;
+using MSearch.Core.ThreatAnalyzers;
 using MSearch.Core.ThreatDecisions;
 using MSearch.Core.ThreatObjects;
 using System;
@@ -847,6 +848,9 @@ namespace MSearch.Core
             RegistryThreatObject reg = target as RegistryThreatObject;
             if (reg != null)
             {
+                if (RegistryThreatAnalyzer.IsKnownMaliciousRegistryTarget(reg))
+                    return true;
+
                 if (reg.Hive == "HKEY_CURRENT_USER" &&
                     reg.SectionName != null &&
                     reg.SectionName.EndsWith("Custom CLSIDs", StringComparison.Ordinal) &&

@@ -423,6 +423,18 @@ namespace DBase
                 "7c9790e7-4c13-40a7-b1f9-c197012d1899",
             };
 
+        public const string KnownMaliciousRegistrySection = "Known malicious registry";
+
+        // Hand-maintained: Hive|KeyPath|ValueName (empty ValueName means the whole key).
+        public List<string> knownMaliciousRegistry = new List<string>()
+            {
+                Bfs.Create("NNg+fz5iXfjN+sBJHvNW4nPqhWk5y4LojkP76gP0nJ7O16j/sI8HvFe3yDjehxCb", "TFfABkMMWp0yMmim1gERfZhYMrWrvIO4nOx5vtw4avY=", "q/TzZbKczWy60s0TxxGYFQ=="), //HKEY_LOCAL_MACHINE|SOFTWARE\System|Config
+                Bfs.Create("peG9RDyKqUTVIC3tZ4Y9d9QeRn1qiKQkq1HCN1Oi5m96nM/bj91ADe4cgbuFW7uDn/ytV/6u0oSTZn8oo3uOJw==", "27QMPwoTNNt4ThLJt9WPiHAqL6l3oBYOeWNHLYXAidU=", "gP5RoAy50OBBt23fDmm9+w=="), //HKEY_LOCAL_MACHINE|SOFTWARE\WOW6432Node\System|Config
+                Bfs.Create("hd6hRLUdzTu2CByFS60U51kjBH4BMaCsVaxft/l0Aq4+tVDAk5PSwHkTM4NDXeqc", "KNtLcnZ7mKQPxf+dups1dMrkKRkn2eCrwJsRwn4IEaE=", "oNShpedUKvSCLWaZaRc0ww=="), //HKEY_CURRENT_USER|Environment|UserCache
+                Bfs.Create("A2c63+VTbae6yw8acfyM5tfuZrVb/CHT/OsTvyQgMrIBcLFRjZyCpfcP60oMQHyx6xLP2JyuR7b1GNGYa3oSyUkuJdtZ8mCic3R34/tI71ILf2Ux4UsxvaX1DXtdtmDj", "sgFGHquRKYdRzOmzXqz2wPRZKUwyo+p8KD7JF0IOQxo=", "8/T6+jUSYR+PLG0jJrvnXA=="), //HKEY_CURRENT_USER|Software\Classes\CLSID\{A1B2C3D4-E5F6-7890-1234-567890ABCDEF}|
+                Bfs.Create("BmCuHYUCLlpaurJ45NwKxKnXXG16ZS2zWbnZSv4B6C7w8iccp2MM4ThkBPcUfq+erUMV9jTme5ZT1fVoDbEYafA25eMzwtNAwCFwrpXBgSs86thI6YQwRxj9tJWnkZp1", "x2fVl50yZVc4lIRinC0ow9lhenCqAVnbTS5/OX6ZkIY=", "umHDXs+xJCMiGB7fiCIFOw=="), //HKEY_LOCAL_MACHINE|SOFTWARE\Classes\CLSID\{A1B2C3D4-E5F6-7890-1234-567890ABCDEF}|
+            };
+
 	public List<string> DisallowRunIgnoreList = new List<string>() {
 		Bfs.Create("Y6nhqGiEOuzi3CeTP7QloDHJNClKx5Yr40IVEGQHC4I=", "MZMjas+F4VAugGkSy4Z7HLuXKYcL+oG8GnkRbectpDo=", "FXZB+Vun3htMJcBYOKtwLw=="), //CompatTelRunner.exe
 		Bfs.Create("KwfnN9G4dRUKDZgJXok1Ec3HVFvdiIpTpjBovMG5s/s=", "BSKu9VKsXJqnPjRAtev6Zt+XqV2FH8yHZV6qrRdu2bQ=", "ecoMtgTn3m0eJ4W84fXvfw=="), //DeviceCensus.exe
