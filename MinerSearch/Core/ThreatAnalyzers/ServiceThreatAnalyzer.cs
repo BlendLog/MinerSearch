@@ -30,6 +30,8 @@ namespace MSearch.Core.ThreatAnalyzers
         private static readonly object _headerLock = new object();
         private static HashSet<string> _knownUnsignedServiceDlls;
         private static readonly object _knownUnsignedServiceDllsLock = new object();
+        private static HashSet<string> _masqueradeNames;
+        private static readonly object _masqueradeLock = new object();
 
         private static readonly Regex EncodedCommandRegex = new Regex(
             MSData.GetInstance.regexPatterns[MSKeys.EncodedCommand],
@@ -41,6 +43,30 @@ namespace MSearch.Core.ThreatAnalyzers
 
         private static readonly Regex WsclInTempRegex = new Regex(
             MSData.GetInstance.regexPatterns[MSKeys.WsclInTemp],
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        private static readonly Regex RandomServiceNameRegex = new Regex(
+            MSData.GetInstance.regexPatterns[MSKeys.RandomServiceName],
+            RegexOptions.Compiled);
+
+        private static readonly Regex RandomProgramDataPathRegex = new Regex(
+            MSData.GetInstance.regexPatterns[MSKeys.RandomProgramDataPath],
+            RegexOptions.Compiled);
+
+        private static readonly Regex FakeWindowsServiceDirRegex = new Regex(
+            MSData.GetInstance.regexPatterns[MSKeys.FakeWindowsServiceDir],
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        private static readonly Regex ConnectedDevicesServicePathRegex = new Regex(
+            MSData.GetInstance.regexPatterns[MSKeys.ConnectedDevicesServicePath],
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        private static readonly Regex SystemProfileTwServicePathRegex = new Regex(
+            MSData.GetInstance.regexPatterns[MSKeys.SystemProfileTwServicePath],
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        private static readonly Regex AppDataServicePathRegex = new Regex(
+            MSData.GetInstance.regexPatterns[MSKeys.AppDataServicePath],
             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         public IEnumerable<ThreatDecision> Analyze(IThreatObject threat, CancellationToken token)
@@ -131,6 +157,12 @@ namespace MSearch.Core.ThreatAnalyzers
                 MSData.GetInstance.ContainsKnownMaliciousDir(servicePathWithArgs) ||
                 MSData.GetInstance.IsUnderKnownMaliciousDir(svc.ServicePath);
 
+            string candidateServicePath = GetNormalizedServicePath(svc);
+            bool hasHardMaliciousServicePath = IsHardMaliciousServicePath(candidateServicePath) && IsUnsignedOrMissingServiceFile(svc);
+            bool hasRandomProgramDataService = IsRandomProgramDataService(svc, candidateServicePath);
+            bool hasMasqueradeServiceBinary = !hasSuspiciousImagePath && !hasKnownMaliciousPath &&
+                                              IsMasqueradeServiceBinary(svc, candidateServicePath);
+
             if (hasSddlBlocking)
             {
                 AppConfig.GetInstance.LL.LogWarnMediumMessage("_ServiceSCMUnavailable", svc.ServiceName);
@@ -172,6 +204,19 @@ namespace MSearch.Core.ThreatAnalyzers
 
                 if (svc.LinkedServiceFile != null)
                 {
+                    MarkFileForAction(svc.LinkedServiceFile);
+                }
+            }
+
+            if (hasHardMaliciousServicePath || hasRandomProgramDataService || hasMasqueradeServiceBinary)
+            {
+                AppConfig.GetInstance.LL.LogCautionMessage("_Found", $"{svc.ServiceName} {svc.ServicePath}");
+                risk += 3;
+                isMalicious = true;
+
+                if (svc.LinkedServiceFile != null)
+                {
+                    svc.LinkedServiceFile.AnalysisResult = FileContentAnalysisResult.Malicious();
                     MarkFileForAction(svc.LinkedServiceFile);
                 }
             }
@@ -239,32 +284,18 @@ namespace MSearch.Core.ThreatAnalyzers
                     svc.LinkedServiceFile.AnalysisResult = FileContentAnalysisResult.Malicious();
                     MarkFileForAction(svc.LinkedServiceFile);
                 }
-                else if (!svc.LinkedServiceFile.IsValidSignature &&
-                         svc.LinkedServiceFile.TrustResult != WinVerifyTrustResult.Error)
+                else if (!hasRandomProgramDataService &&
+                         !svc.LinkedServiceFile.IsValidSignature &&
+                         svc.LinkedServiceFile.TrustResult != WinVerifyTrustResult.Error &&
+                         svc.LinkedServiceFile.FileSize >= svc.LinkedServiceFile.MAX_FILE_SIZE)
                 {
-                    Regex nameRegex = new Regex(MSData.GetInstance.regexPatterns[MSKeys.RandomServiceName]);
-                    Regex pathRegex = new Regex(MSData.GetInstance.regexPatterns[MSKeys.RandomProgramDataPath]);
+                    AppConfig.GetInstance.LL.LogWarnMessage("_SuspiciousFileSize",
+                        $"{svc.ServiceName} | {FileChecker.GetFileSize(svc.LinkedServiceFile.FileSize)}");
 
-                    bool suspiciousNameAndPath = nameRegex.IsMatch(svc.ServiceName) && pathRegex.IsMatch(svc.ServicePath);
-                    bool tooLarge = svc.LinkedServiceFile.FileSize >= svc.LinkedServiceFile.MAX_FILE_SIZE;
-
-                    if (suspiciousNameAndPath || tooLarge)
-                    {
-                        if (tooLarge)
-                        {
-                            AppConfig.GetInstance.LL.LogWarnMessage("_SuspiciousFileSize",
-                                $"{svc.ServiceName} | {FileChecker.GetFileSize(svc.LinkedServiceFile.FileSize)}");
-                        }
-                        else
-                        {
-                            AppConfig.GetInstance.LL.LogCautionMessage("_Found", $"{svc.ServiceName} {svc.ServicePath}");
-                        }
-
-                        risk += 3;
-                        isMalicious = true;
-                        svc.LinkedServiceFile.AnalysisResult = FileContentAnalysisResult.Malicious();
-                        MarkFileForAction(svc.LinkedServiceFile);
-                    }
+                    risk += 3;
+                    isMalicious = true;
+                    svc.LinkedServiceFile.AnalysisResult = FileContentAnalysisResult.Malicious();
+                    MarkFileForAction(svc.LinkedServiceFile);
                 }
             }
 
@@ -360,6 +391,115 @@ namespace MSearch.Core.ThreatAnalyzers
             if (!hasShell) return false;
 
             return EncodedCommandRegex.IsMatch(normalizedServicePathWithArgs);
+        }
+
+        private static string GetNormalizedServicePath(ServiceThreatObject svc)
+        {
+            string raw = svc.ServicePath;
+            if (string.IsNullOrEmpty(raw))
+                raw = GetRawImagePathToken(svc);
+            if (string.IsNullOrEmpty(raw))
+                return string.Empty;
+
+            string path = Environment.ExpandEnvironmentVariables(raw.Trim().Trim('"'));
+            if (IsNtOrRawDrivePath(path))
+                path = StripNtPrefix(path);
+
+            return path.Replace('/', '\\');
+        }
+
+        private static bool IsUnsignedOrMissingServiceFile(ServiceThreatObject svc)
+        {
+            if (svc.LinkedServiceFile == null)
+                return true;
+
+            return !svc.LinkedServiceFile.IsValidSignature &&
+                   svc.LinkedServiceFile.TrustResult != WinVerifyTrustResult.Error;
+        }
+
+        private static bool IsHardMaliciousServicePath(string candidate)
+        {
+            if (string.IsNullOrEmpty(candidate))
+                return false;
+
+            return FakeWindowsServiceDirRegex.IsMatch(candidate) ||
+                   ConnectedDevicesServicePathRegex.IsMatch(candidate) ||
+                   SystemProfileTwServicePathRegex.IsMatch(candidate);
+        }
+
+        private static bool IsRandomProgramDataService(ServiceThreatObject svc, string candidate)
+        {
+            if (string.IsNullOrEmpty(candidate))
+                return false;
+
+            return RandomServiceNameRegex.IsMatch(svc.ServiceName) &&
+                   RandomProgramDataPathRegex.IsMatch(candidate) &&
+                   IsUnsignedOrMissingServiceFile(svc);
+        }
+
+        private static bool IsMasqueradeServiceBinary(ServiceThreatObject svc, string candidate)
+        {
+            if (string.IsNullOrEmpty(candidate) ||
+                svc.LinkedServiceFile == null ||
+                !AppDataServicePathRegex.IsMatch(candidate) ||
+                !IsUnsignedOrMissingServiceFile(svc))
+            {
+                return false;
+            }
+
+            string fileName = Path.GetFileName(candidate);
+            if (string.IsNullOrEmpty(fileName))
+                return false;
+
+            string stem = Path.GetFileNameWithoutExtension(fileName);
+            if (!string.Equals(svc.ServiceName, stem, StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            return IsMasqueradeBinaryName(fileName) || FileChecker.IsUpxPacked(candidate);
+        }
+
+        private static bool IsMasqueradeBinaryName(string fileName)
+        {
+            if (string.IsNullOrEmpty(fileName))
+                return false;
+
+            if (_masqueradeNames == null)
+            {
+                lock (_masqueradeLock)
+                {
+                    if (_masqueradeNames == null)
+                    {
+                        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                        AddMasqueradeNames(names, MSData.GetInstance.SysFileName);
+                        AddMasqueradeNames(names, MSData.GetInstance.MasqueradeBinaryNames);
+                        _masqueradeNames = names;
+                    }
+                }
+            }
+
+            string stem = Path.GetFileNameWithoutExtension(fileName);
+            return _masqueradeNames.Contains(stem) || _masqueradeNames.Contains(fileName);
+        }
+
+        private static void AddMasqueradeNames(HashSet<string> target, string[] source)
+        {
+            if (source == null)
+                return;
+
+            foreach (string name in source)
+            {
+                if (string.IsNullOrEmpty(name))
+                    continue;
+
+                string trimmed = name.Trim();
+                if (trimmed.Length == 0)
+                    continue;
+
+                target.Add(trimmed);
+                string stem = Path.GetFileNameWithoutExtension(trimmed);
+                if (!string.IsNullOrEmpty(stem))
+                    target.Add(stem);
+            }
         }
 
         private static bool IsSuspiciousServiceImagePath(ServiceThreatObject svc)

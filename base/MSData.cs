@@ -61,6 +61,10 @@ namespace DBase
         public const string WsclInTemp = "WsclInTemp";
         public const string RandomServiceName = "RandomServiceName";
         public const string RandomProgramDataPath = "RandomProgramDataPath";
+        public const string FakeWindowsServiceDir = "FakeWindowsServiceDir";
+        public const string ConnectedDevicesServicePath = "ConnectedDevicesServicePath";
+        public const string SystemProfileTwServicePath = "SystemProfileTwServicePath";
+        public const string AppDataServicePath = "AppDataServicePath";
         public const string SddlDenyAce = "SddlDenyAce";
         public const string WinCaches = "WinCaches";
         public const string HtaPath = "HtaPath";
@@ -940,8 +944,12 @@ namespace DBase
 		[MSKeys.EncodedCommand] = @"(?<![a-z0-9])-(e|ec|enc(odedcommand)?)(?![a-z0-9])",
 		[MSKeys.TempDirSegment] = @"(^|\\)temp(\\|$)",
 		[MSKeys.WsclInTemp] = @"\\temp\\\{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\}\\wscl\.exe",
-		[MSKeys.RandomServiceName] = @"^[a-zA-Z]{8}$",
-		[MSKeys.RandomProgramDataPath] = @"^(\\\\\?\\)?[a-fA-F]:\\ProgramData\\[a-zA-Z]{12}\\[a-zA-Z]{12}\.exe$",
+		[MSKeys.RandomServiceName] = @"^[a-zA-Z0-9]{8}$",
+		[MSKeys.RandomProgramDataPath] = @"^(\\\\\?\\)?[a-fA-F]:\\ProgramData\\[a-zA-Z0-9]{12}\\[a-zA-Z0-9]{12}\.exe$",
+		[MSKeys.FakeWindowsServiceDir] = @"(?i)(?:\\programdata\\microsoft\\windows\\[0-9a-f]{8}\\|\\appdata\\(?:local|roaming|locallow)\\microsoft\\windows\\[0-9a-f]{8}\\)",
+		[MSKeys.ConnectedDevicesServicePath] = @"(?i)\\appdata\\local\\connecteddevicesplatform\\",
+		[MSKeys.SystemProfileTwServicePath] = @"(?i)\\windows\\system32\\config\\systemprofile\\appdata\\local\\tw-[0-9a-f-]+\.tmp\\",
+		[MSKeys.AppDataServicePath] = @"(?i)^(?:\\\\\?\\)?[a-z]:\\(?:users\\[^\\]+\\appdata|windows\\system32\\config\\systemprofile\\appdata)\\(?:local|roaming|locallow)\\",
 		[MSKeys.SddlDenyAce] = @"\(D;;[^()]*;;;(IU|SU|BA|WD)\)",
 		[MSKeys.WinCaches] = @"\\windows\\caches\\",
 		[MSKeys.HtaPath] = @"[A-Za-z]:\\[^""']+\.hta",
