@@ -2615,6 +2615,12 @@ Do you want to continue?
   <data name="_Selective_ClearAll_EN" xml:space="preserve">
     <value>Clear selection</value>
   </data>
+  <data name="_Selective_SelectAll_RU" xml:space="preserve">
+    <value>Выбрать всё</value>
+  </data>
+  <data name="_Selective_SelectAll_EN" xml:space="preserve">
+    <value>Select all</value>
+  </data>
   <data name="_ScanStart_RU" xml:space="preserve">
     <value>Начать проверку</value>
   </data>

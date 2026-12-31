@@ -44,9 +44,11 @@ namespace MSearch.UI
             if ((paintParts & DataGridViewPaintParts.Border) == DataGridViewPaintParts.Border)
                 PaintBorder(graphics, clipBounds, cellBounds, cellStyle, advancedBorderStyle);
 
-            _size = new Size(14, 14);
+            int checkboxSize = DataGridView != null ? DataGridView.LogicalToDeviceUnits(14) : 14;
+            int checkboxOffset = DataGridView != null ? DataGridView.LogicalToDeviceUnits(4) : 4;
+            _size = new Size(checkboxSize, checkboxSize);
             _location = new Point(
-                cellBounds.X + 4,
+                cellBounds.X + checkboxOffset,
                 cellBounds.Y + (cellBounds.Height / 2) - (_size.Height / 2)
             );
             Rectangle checkboxRect = new Rectangle(_location, _size);
@@ -61,7 +63,8 @@ namespace MSearch.UI
 
             if (_checkState == CheckState.Indeterminate)
             {
-                Rectangle inner = Rectangle.Inflate(checkboxRect, -4, -4);
+                int innerInset = DataGridView != null ? DataGridView.LogicalToDeviceUnits(4) : 4;
+                Rectangle inner = Rectangle.Inflate(checkboxRect, -innerInset, -innerInset);
                 graphics.FillRectangle(Brushes.Gray, inner);
             }
 
@@ -69,12 +72,13 @@ namespace MSearch.UI
             if ((paintParts & DataGridViewPaintParts.ContentForeground) == DataGridViewPaintParts.ContentForeground)
             {
                 string headerText = this.Value?.ToString() ?? string.Empty;
+                int spacing = DataGridView != null ? DataGridView.LogicalToDeviceUnits(4) : 4;
                 using (Brush textBrush = new SolidBrush(cellStyle.ForeColor))
                 {
                     Rectangle textRect = new Rectangle(
-                        _location.X + _size.Width + 4,
+                        _location.X + _size.Width + spacing,
                         cellBounds.Y,
-                        cellBounds.Width - (_size.Width + 8),
+                        cellBounds.Width - (_size.Width + spacing * 2),
                         cellBounds.Height
                     );
 

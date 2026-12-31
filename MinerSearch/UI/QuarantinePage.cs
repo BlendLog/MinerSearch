@@ -75,7 +75,7 @@ namespace MSearch.UI
             {
                 Name = ColSelect,
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.None,
-                Width = 90,
+                Width = LogicalToDeviceUnits(90),
                 Resizable = DataGridViewTriState.False,
                 Frozen = true
             };
@@ -90,14 +90,14 @@ namespace MSearch.UI
                 Name = ColPath,
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
                 FillWeight = 42F,
-                MinimumWidth = 500,
+                MinimumWidth = LogicalToDeviceUnits(500),
                 SortMode = DataGridViewColumnSortMode.NotSortable
             });
 
             DataGridViewColumn quarantinePathColumn = dataGridQuarantine.Columns[ColPath];
             quarantinePathColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            quarantinePathColumn.Width = 500;
-            quarantinePathColumn.MinimumWidth = 300;
+            quarantinePathColumn.Width = LogicalToDeviceUnits(500);
+            quarantinePathColumn.MinimumWidth = LogicalToDeviceUnits(300);
             quarantinePathColumn.Resizable = DataGridViewTriState.True;
 
             dataGridQuarantine.Columns.Add(new DataGridViewTextBoxColumn
@@ -105,7 +105,7 @@ namespace MSearch.UI
                 Name = ColSize,
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
                 FillWeight = 10F,
-                MinimumWidth = 100,
+                MinimumWidth = LogicalToDeviceUnits(100),
                 SortMode = DataGridViewColumnSortMode.NotSortable
             });
 
@@ -114,7 +114,7 @@ namespace MSearch.UI
                 Name = ColType,
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
                 FillWeight = 16F,
-                MinimumWidth = 130,
+                MinimumWidth = LogicalToDeviceUnits(130),
                 SortMode = DataGridViewColumnSortMode.NotSortable
             });
 
@@ -123,7 +123,7 @@ namespace MSearch.UI
                 Name = ColHash,
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
                 FillWeight = 28F,
-                MinimumWidth = 180,
+                MinimumWidth = LogicalToDeviceUnits(180),
                 SortMode = DataGridViewColumnSortMode.NotSortable
             });
 
@@ -142,6 +142,28 @@ namespace MSearch.UI
             dataGridQuarantine.DefaultCellStyle.BackColor = Color.White;
             dataGridQuarantine.DefaultCellStyle.SelectionBackColor = Color.FromArgb(232, 240, 254);
             dataGridQuarantine.DefaultCellStyle.SelectionForeColor = Theme.Text;
+            ApplyGridMetrics();
+        }
+
+        private void ApplyGridMetrics()
+        {
+            if (dataGridQuarantine.Columns.Count < 5)
+                return;
+
+            dataGridQuarantine.Columns[ColSelect].Width = LogicalToDeviceUnits(90);
+            dataGridQuarantine.Columns[ColPath].MinimumWidth = LogicalToDeviceUnits(300);
+            dataGridQuarantine.Columns[ColPath].Width = LogicalToDeviceUnits(500);
+            dataGridQuarantine.Columns[ColSize].MinimumWidth = LogicalToDeviceUnits(100);
+            dataGridQuarantine.Columns[ColType].MinimumWidth = LogicalToDeviceUnits(130);
+            dataGridQuarantine.Columns[ColHash].MinimumWidth = LogicalToDeviceUnits(180);
+            dataGridQuarantine.ColumnHeadersHeight = LogicalToDeviceUnits(36);
+            dataGridQuarantine.RowTemplate.Height = LogicalToDeviceUnits(30);
+        }
+
+        protected override void OnDpiChangedAfterParent(EventArgs e)
+        {
+            base.OnDpiChangedAfterParent(e);
+            ApplyGridMetrics();
         }
 
         private void panelHost_Paint(object sender, PaintEventArgs e)

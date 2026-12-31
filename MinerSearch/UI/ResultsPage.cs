@@ -61,14 +61,10 @@ namespace MSearch.UI
             // Путь должен тянуться мышью: в Fill-режиме колонка не может стать
             // шире окна, поэтому полный путь было не увидеть.
             _colPath.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            _colPath.Width = 500;
-            _colPath.MinimumWidth = 300;
             _colPath.Resizable = DataGridViewTriState.True;
 
             // Примечание тоже должно читаться целиком — фиксированная ширина и перетаскивание.
             _colNote.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            _colNote.Width = 300;
-            _colNote.MinimumWidth = 120;
             _colNote.Resizable = DataGridViewTriState.True;
 
             dataGridResults.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None;
@@ -89,6 +85,26 @@ namespace MSearch.UI
             };
 
             dataGridResults.Leave += dataGridResults_Leave;
+            ApplyGridMetrics();
+        }
+
+        private void ApplyGridMetrics()
+        {
+            _colType.MinimumWidth = LogicalToDeviceUnits(160);
+            _colPath.MinimumWidth = LogicalToDeviceUnits(300);
+            _colPath.Width = LogicalToDeviceUnits(500);
+            _colClass.MinimumWidth = LogicalToDeviceUnits(130);
+            _colAction.MinimumWidth = LogicalToDeviceUnits(190);
+            _colNote.MinimumWidth = LogicalToDeviceUnits(120);
+            _colNote.Width = LogicalToDeviceUnits(300);
+            dataGridResults.ColumnHeadersHeight = LogicalToDeviceUnits(36);
+            dataGridResults.RowTemplate.Height = LogicalToDeviceUnits(30);
+        }
+
+        protected override void OnDpiChangedAfterParent(EventArgs e)
+        {
+            base.OnDpiChangedAfterParent(e);
+            ApplyGridMetrics();
         }
 
         private void dataGridResults_Leave(object sender, EventArgs e)
@@ -97,7 +113,7 @@ namespace MSearch.UI
             dataGridResults.CurrentCell = null;
         }
 
-        private static DataGridViewTextBoxColumn CreateColumn(string name, string property, float weight, int minimumWidth)
+        private DataGridViewTextBoxColumn CreateColumn(string name, string property, float weight, int minimumWidth)
         {
             return new DataGridViewTextBoxColumn
             {
@@ -105,7 +121,7 @@ namespace MSearch.UI
                 DataPropertyName = property,
                 ReadOnly = true,
                 FillWeight = weight,
-                MinimumWidth = minimumWidth,
+                MinimumWidth = LogicalToDeviceUnits(minimumWidth),
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
                 SortMode = DataGridViewColumnSortMode.NotSortable
             };

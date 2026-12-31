@@ -35,8 +35,15 @@ namespace MSearch.UI
         /// </summary>
         private void UpdateDisclaimerWidth()
         {
-            int width = Math.Max(200, panelCard.ClientSize.Width - 48);
+            int width = Math.Max(LogicalToDeviceUnits(200),
+                panelCard.ClientSize.Width - LogicalToDeviceUnits(48));
             labelDisclaimer.MaximumSize = new Size(width, 0);
+        }
+
+        protected override void OnDpiChangedAfterParent(EventArgs e)
+        {
+            base.OnDpiChangedAfterParent(e);
+            UpdateDisclaimerWidth();
         }
 
         private static bool IsInDesignMode

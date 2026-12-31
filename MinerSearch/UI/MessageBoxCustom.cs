@@ -45,7 +45,7 @@ namespace MSearch
             pictureBox1.Image = hasIcon ? GetMessageBoxIcon(icon) : null;
 
             tableLayoutPanel2.ColumnStyles[0].SizeType = SizeType.Absolute;
-            tableLayoutPanel2.ColumnStyles[0].Width = hasIcon ? 64F : 8F;
+            tableLayoutPanel2.ColumnStyles[0].Width = hasIcon ? LogicalToDeviceUnits(64) : LogicalToDeviceUnits(8);
         }
 
         protected override void OnLoad(EventArgs e)
@@ -68,8 +68,9 @@ namespace MSearch
             int iconWidth = (int)tableLayoutPanel2.ColumnStyles[0].Width;
             int availableWidth = tableLayoutPanel2.ClientSize.Width - iconWidth - labelMessage.Margin.Horizontal;
 
-            if (availableWidth < 100)
-                availableWidth = 100;
+            int minAvailableWidth = LogicalToDeviceUnits(100);
+            if (availableWidth < minAvailableWidth)
+                availableWidth = minAvailableWidth;
 
             labelMessage.MaximumSize = new Size(availableWidth, 0);
         }
@@ -80,29 +81,41 @@ namespace MSearch
         private void AdjustHeightForMessage()
         {
             int chromeHeight = tableLayoutPanel1.Padding.Vertical + panel1.Height + panelButtons.Height;
-            int requiredHeight = chromeHeight + labelMessage.Height + labelMessage.Margin.Vertical + 2;
+            int requiredHeight = chromeHeight + labelMessage.Height + labelMessage.Margin.Vertical + LogicalToDeviceUnits(2);
+            int minClientHeight = LogicalToDeviceUnits(MinClientHeight);
 
-            if (requiredHeight < MinClientHeight)
-                requiredHeight = MinClientHeight;
+            if (requiredHeight < minClientHeight)
+                requiredHeight = minClientHeight;
 
             if (requiredHeight != ClientSize.Height)
                 ClientSize = new Size(ClientSize.Width, requiredHeight);
         }
 
-        private static Image GetMessageBoxIcon(MessageBoxIcon icon)
+        private Image GetMessageBoxIcon(MessageBoxIcon icon)
         {
+            Icon sourceIcon;
             switch (icon)
             {
                 case MessageBoxIcon.Question:
-                    return SystemIcons.Question.ToBitmap();
+                    sourceIcon = SystemIcons.Question;
+                    break;
                 case MessageBoxIcon.Exclamation:
-                    return SystemIcons.Exclamation.ToBitmap();
+                    sourceIcon = SystemIcons.Exclamation;
+                    break;
                 case MessageBoxIcon.Error:
-                    return SystemIcons.Error.ToBitmap();
+                    sourceIcon = SystemIcons.Error;
+                    break;
                 case MessageBoxIcon.Information:
-                    return SystemIcons.Information.ToBitmap();
+                    sourceIcon = SystemIcons.Information;
+                    break;
                 default:
                     return null;
+            }
+
+            int size = LogicalToDeviceUnits(32);
+            using (Bitmap bitmap = sourceIcon.ToBitmap())
+            {
+                return new Bitmap(bitmap, new Size(size, size));
             }
         }
 
@@ -119,15 +132,16 @@ namespace MSearch
                 bool isPrimary = result == DialogResult.OK || result == DialogResult.Yes;
                 string text = GetButtonText(result);
 
-                int width = TextRenderer.MeasureText(text, isPrimary ? Theme.BodyBold : Theme.Body).Width + 36;
-                if (width < ButtonMinWidth)
-                    width = ButtonMinWidth;
+                int width = TextRenderer.MeasureText(text, isPrimary ? Theme.BodyBold : Theme.Body).Width + LogicalToDeviceUnits(36);
+                int minButtonWidth = LogicalToDeviceUnits(ButtonMinWidth);
+                if (width < minButtonWidth)
+                    width = minButtonWidth;
 
                 RoundButton button = new RoundButton
                 {
                     Text = text,
-                    Size = new Size(width, ButtonHeight),
-                    Margin = new Padding(first ? 0 : ButtonSpacing, 0, 0, 0),
+                    Size = new Size(width, LogicalToDeviceUnits(ButtonHeight)),
+                    Margin = new Padding(first ? 0 : LogicalToDeviceUnits(ButtonSpacing), 0, 0, 0),
                     CornerRadius = 6,
                     Cursor = Cursors.Hand,
                     Font = isPrimary ? Theme.BodyBold : Theme.Body,

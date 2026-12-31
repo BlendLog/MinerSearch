@@ -6229,6 +6229,24 @@ namespace MSearch.Properties {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Select all.
+        /// </summary>
+        internal static string _Selective_SelectAll_EN {
+            get {
+                return ResourceManager.GetString("_Selective_SelectAll_EN", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Выбрать всё.
+        /// </summary>
+        internal static string _Selective_SelectAll_RU {
+            get {
+                return ResourceManager.GetString("_Selective_SelectAll_RU", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Depth:.
         /// </summary>
         internal static string _Selective_Depth_EN {
