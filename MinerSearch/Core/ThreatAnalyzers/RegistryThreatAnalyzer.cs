@@ -640,6 +640,12 @@ namespace MSearch.Core.ThreatAnalyzers
                 !reg.SectionName.EndsWith("Custom CLSIDs", StringComparison.Ordinal))
                 return;
 
+            if (reg.IsAccessDenied)
+            {
+                risk += 1;
+                return;
+            }
+
             string guid = GetKeyName(reg.KeyPath);
             string handlerPath = reg.ValueData;
             string normalizedGuid = guid.Trim('{', '}');

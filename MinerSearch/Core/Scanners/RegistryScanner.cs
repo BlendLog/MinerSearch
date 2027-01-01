@@ -605,6 +605,18 @@ namespace MSearch.Core.Scanners
                     catch (SecurityException se)
                     {
                         AppConfig.GetInstance.LL.LogErrorMessage("_AccessDenied", se, $@"{hiveShort}\{inprocPath}");
+
+                        if (hive == "HKEY_LOCAL_MACHINE" || hive == "HKEY_CURRENT_USER")
+                        {
+                            var regObj = new RegistryThreatObject(
+                                hive, guidPath, RegistryNodeType.Key,
+                                MSData.GetInstance.regValueNames[MSKeys.InprocServer32],
+                                null, RegistryValueKind.Unknown, true, null)
+                            {
+                                SectionName = sectionName
+                            };
+                            results.Add(regObj);
+                        }
                     }
                     catch (Exception) { /* Игнорируем недоступные/сломанные пути */ }
                 }
