@@ -284,18 +284,32 @@ namespace MSearch.Core.ThreatAnalyzers
                     svc.LinkedServiceFile.AnalysisResult = FileContentAnalysisResult.Malicious();
                     MarkFileForAction(svc.LinkedServiceFile);
                 }
-                else if (!hasRandomProgramDataService &&
-                         !svc.LinkedServiceFile.IsValidSignature &&
-                         svc.LinkedServiceFile.TrustResult != WinVerifyTrustResult.Error &&
-                         svc.LinkedServiceFile.FileSize >= svc.LinkedServiceFile.MAX_FILE_SIZE)
+                else
                 {
-                    AppConfig.GetInstance.LL.LogWarnMessage("_SuspiciousFileSize",
-                        $"{svc.ServiceName} | {FileChecker.GetFileSize(svc.LinkedServiceFile.FileSize)}");
+                    if (!svc.LinkedServiceFile.IsValidSignature)
+                    {
+                        SfxTrustLevel sfxLevel = FileChecker.GetSfxTrustLevel(svc.LinkedServiceFile.FilePath);
+                        if (sfxLevel == SfxTrustLevel.Unsigned || sfxLevel == SfxTrustLevel.BadCert)
+                        {
+                            AppConfig.GetInstance.LL.LogWarnMediumMessage("_sfxArchive", svc.LinkedServiceFile.FilePath);
+                            risk += 1;
+                            svc.LinkedServiceFile.AnalysisResult = FileContentAnalysisResult.Suspicious();
+                        }
+                    }
 
-                    risk += 3;
-                    isMalicious = true;
-                    svc.LinkedServiceFile.AnalysisResult = FileContentAnalysisResult.Malicious();
-                    MarkFileForAction(svc.LinkedServiceFile);
+                    if (!hasRandomProgramDataService &&
+                        !svc.LinkedServiceFile.IsValidSignature &&
+                        svc.LinkedServiceFile.TrustResult != WinVerifyTrustResult.Error &&
+                        svc.LinkedServiceFile.FileSize >= svc.LinkedServiceFile.MAX_FILE_SIZE)
+                    {
+                        AppConfig.GetInstance.LL.LogWarnMessage("_SuspiciousFileSize",
+                            $"{svc.ServiceName} | {FileChecker.GetFileSize(svc.LinkedServiceFile.FileSize)}");
+
+                        risk += 3;
+                        isMalicious = true;
+                        svc.LinkedServiceFile.AnalysisResult = FileContentAnalysisResult.Malicious();
+                        MarkFileForAction(svc.LinkedServiceFile);
+                    }
                 }
             }
 

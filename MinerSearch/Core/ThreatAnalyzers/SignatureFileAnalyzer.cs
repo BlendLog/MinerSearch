@@ -27,6 +27,7 @@ namespace MSearch.Core.ThreatAnalyzers
         public bool IsLockedByAntivirus { get; private set; }
         public bool ErrorResult { get; private set; }
         public bool IsAccessDenied { get; private set; }
+        public bool RecommendQuarantine { get; private set; }
 
         public FileContentAnalysisResult(
             bool isMalicious,
@@ -53,6 +54,14 @@ namespace MSearch.Core.ThreatAnalyzers
         public static FileContentAnalysisResult Suspicious()
         {
             return new FileContentAnalysisResult(false, true, false, false);
+        }
+
+        public static FileContentAnalysisResult SuspiciousQuarantine()
+        {
+            return new FileContentAnalysisResult(false, true, false, false)
+            {
+                RecommendQuarantine = true
+            };
         }
 
         public static FileContentAnalysisResult LockedByAv()
@@ -126,7 +135,21 @@ namespace MSearch.Core.ThreatAnalyzers
                     
                     switch (sfxLevel)
                     {
+                        case SfxTrustLevel.Unsigned:
+                            if (FileSystemManager.IsUnderPublicDirectory(fileThreat.FilePath))
+                                return FileContentAnalysisResult.Malicious();
+                            if (FileSystemManager.HasHiddenAndSystemAttributesSafe(fileThreat.FilePath))
+                                return FileContentAnalysisResult.SuspiciousQuarantine();
+                            // Неподписанный SFX подозрителен только в нехарактерных для установщиков местах
+                            if (FileSystemManager.IsSuspiciousSfxLocation(fileThreat.FilePath))
+                                return FileContentAnalysisResult.Suspicious();
+                            break;
+
                         case SfxTrustLevel.BadCert:
+                            if (FileSystemManager.IsUnderPublicDirectory(fileThreat.FilePath))
+                                return FileContentAnalysisResult.Malicious();
+                            if (FileSystemManager.HasHiddenAndSystemAttributesSafe(fileThreat.FilePath))
+                                return FileContentAnalysisResult.SuspiciousQuarantine();
                             // Проблемная подпись — всегда немного подозрительно
                             return FileContentAnalysisResult.Suspicious();
 
@@ -139,7 +162,7 @@ namespace MSearch.Core.ThreatAnalyzers
                             return FileContentAnalysisResult.Clean();
 
                         default:
-                            // Unsigned, Unknown или NotSfx — игнорируем
+                            // Unknown или NotSfx — игнорируем
                             break;
                     }
                 }
@@ -339,9 +362,11 @@ namespace MSearch.Core.ThreatAnalyzers
                     else if (result.IsSuspicious)
                     {
                         AppConfig.GetInstance.LL.LogWarnMessage("_SuspiciousFile", fileThreat.FilePath);
+                        if (result.RecommendQuarantine)
+                            fileThreat.ShouldMoveFileToQuarantine = true;
 
                         var decision = new ThreatDecision(fileThreat, riskLevel: 2, ScanObjectType.Suspicious);
-                        decision.ActionType = ScanActionType.Skipped;
+                        decision.ActionType = result.RecommendQuarantine ? ScanActionType.Quarantine : ScanActionType.Skipped;
                         decisionsByIndex[i] = decision;
                     }
                     else if (result.IsLockedByAntivirus)

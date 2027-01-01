@@ -96,7 +96,7 @@ namespace MSearch.Core.ThreatAnalyzers
 
             if (fileThreat.SourceTag == "sfx_bad_cert")
             {
-                bool isInSuspiciousLocation = IsInSuspiciousFileSystemPath(filePath);
+                bool isInSuspiciousLocation = FileSystemManager.IsSuspiciousSfxLocation(filePath);
 
                 if (isInSuspiciousLocation)
                 {
@@ -266,24 +266,5 @@ namespace MSearch.Core.ThreatAnalyzers
             }
         }
 
-        /// <summary>
-        /// Checks whether the file is in a suspicious directory.
-        /// </summary>
-        private static bool IsInSuspiciousFileSystemPath(string filePath)
-        {
-            if (string.IsNullOrEmpty(filePath)) return false;
-
-            var suspiciousDirs = new[]
-            {
-                Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),   // %ProgramData%
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),    // %LocalAppData%
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),    // %AppData%
-                $@"{Environment.GetEnvironmentVariable("SystemRoot")}\System32\config\systemprofile"
-            };
-
-            return suspiciousDirs.Any(dir => 
-                !string.IsNullOrEmpty(dir) && 
-                filePath.IndexOf(dir, StringComparison.OrdinalIgnoreCase) >= 0);
-        }
     }
 }

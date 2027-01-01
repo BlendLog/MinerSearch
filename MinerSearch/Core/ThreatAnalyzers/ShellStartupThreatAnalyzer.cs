@@ -178,6 +178,17 @@ namespace MSearch.Core.ThreatAnalyzers
                     file.ShouldDeleteFile = true;
                     file.ShortcutTargetFile.ShouldDeleteFile = true;
                 }
+                else
+                {
+                    SfxTrustLevel sfxLevel = FileChecker.GetSfxTrustLevel(file.ShortcutTargetFile.FilePath);
+                    if (sfxLevel == SfxTrustLevel.Unsigned || sfxLevel == SfxTrustLevel.BadCert)
+                    {
+                        AppConfig.GetInstance.LL.LogWarnMediumMessage("_sfxArchive", file.ShortcutTargetFile.FilePath);
+                        risk += 1;
+                        file.ShouldMoveToQuarantine = true;
+                        file.ShortcutTargetFile.ShouldMoveFileToQuarantine = true;
+                    }
+                }
             }
             else if (!string.IsNullOrEmpty(file.ShortcutTargetPath))
             {
@@ -213,8 +224,9 @@ namespace MSearch.Core.ThreatAnalyzers
                 
                 switch (sfxLevel)
                 {
+                    case SfxTrustLevel.Unsigned:
                     case SfxTrustLevel.BadCert:
-                        // Подписан, но сертификат проблемный — пониженный риск
+                        // Неподписанный или с проблемной подписью SFX в автозагрузке — подозрителен
                         AppConfig.GetInstance.LL.LogWarnMediumMessage("_sfxArchive", file.FilePath);
                         risk += 1;
                         if (!file.ShouldMoveToQuarantine)
@@ -227,7 +239,7 @@ namespace MSearch.Core.ThreatAnalyzers
                         break;
 
                     default:
-                        // Unsigned, Unknown или NotSfx — игнорируем
+                        // Unknown или NotSfx — игнорируем
                         break;
                 }
             }

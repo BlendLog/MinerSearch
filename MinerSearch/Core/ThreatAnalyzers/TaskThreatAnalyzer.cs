@@ -1141,10 +1141,17 @@ namespace MSearch.Core.ThreatAnalyzers
                 yield return new ThreatDecision(taskObj, risk, ScanObjectType.Malware);
             }
 
-            if (!string.IsNullOrEmpty(filePathFromTask) && _analysisResult.IsSuspicious)
+            SfxTrustLevel taskSfxLevel = SfxTrustLevel.NotSfx;
+            if (!string.IsNullOrEmpty(filePathFromTask) && !_analysisResult.IsMalicious)
+                taskSfxLevel = FileChecker.GetSfxTrustLevel(filePathFromTask);
+
+            if (!string.IsNullOrEmpty(filePathFromTask) &&
+                (_analysisResult.IsSuspicious ||
+                 taskSfxLevel == SfxTrustLevel.Unsigned ||
+                 taskSfxLevel == SfxTrustLevel.BadCert))
             {
                 // Любой SFX из планировщика задач — подозрителен
-                var sfxLevel = FileChecker.GetSfxTrustLevel(filePathFromTask);
+                SfxTrustLevel sfxLevel = taskSfxLevel;
 
                 bool shouldQuarantine = false;
 

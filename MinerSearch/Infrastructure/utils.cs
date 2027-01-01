@@ -2824,6 +2824,117 @@ namespace MSearch
             return (attributes & targetAttributes) == targetAttributes;
         }
 
+        internal static bool HasHiddenAndSystemAttributesSafe(string path)
+        {
+            try
+            {
+                return HasHiddenAndSystemAttributes(path);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        internal static bool IsSuspiciousSfxLocation(string path)
+        {
+            if (string.IsNullOrEmpty(path))
+                return false;
+
+            string normalized = MSData.NormalizeKnownPath(path);
+            if (string.IsNullOrEmpty(normalized))
+                return false;
+
+            if (HasHiddenAndSystemAttributesSafe(normalized))
+                return true;
+
+            if (MSData.GetInstance.IsKnownMaliciousPath(normalized))
+                return true;
+
+            foreach (string forbidden in MSData.GetInstance.exeForbiddenDirs)
+            {
+                if (IsPathUnderDirectory(normalized, forbidden))
+                    return true;
+            }
+
+            string windir = Environment.GetEnvironmentVariable("windir");
+            if (!string.IsNullOrEmpty(windir))
+            {
+                string win = MSData.NormalizeKnownPath(windir);
+                if (IsPathUnderDirectory(normalized, win + @"\System32") ||
+                    IsPathUnderDirectory(normalized, win + @"\SysWOW64") ||
+                    IsPathUnderDirectory(normalized, win + @"\WinSxS") ||
+                    IsPathUnderDirectory(normalized, win + @"\SystemApps") ||
+                    IsPathUnderDirectory(normalized, win + @"\servicing") ||
+                    IsPathUnderDirectory(normalized, win + @"\Microsoft.NET") ||
+                    IsPathUnderDirectory(normalized, win + @"\Boot"))
+                {
+                    return true;
+                }
+
+                string directory = Path.GetDirectoryName(normalized);
+                if (!string.IsNullOrEmpty(directory) &&
+                    MSData.NormalizeKnownPath(directory).Equals(win, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+
+            bool inUserTemp = IsPathUnderDirectory(normalized, Path.GetTempPath());
+            string programData = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+            string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+
+            if (!inUserTemp)
+            {
+                if (IsPathUnderDirectory(normalized, programData) ||
+                    IsPathUnderDirectory(normalized, appData))
+                    return true;
+
+                if (IsPathUnderDirectory(normalized, localAppData) &&
+                    !IsPathUnderDirectory(normalized, Path.Combine(localAppData, "Programs")))
+                    return true;
+            }
+
+            if (IsUnderPublicDirectory(normalized))
+                return true;
+
+            return false;
+        }
+
+        internal static bool IsUnderPublicDirectory(string path)
+        {
+            if (string.IsNullOrEmpty(path))
+                return false;
+
+            string normalized = MSData.NormalizeKnownPath(path);
+            if (string.IsNullOrEmpty(normalized))
+                return false;
+
+            string publicDir = Environment.GetEnvironmentVariable("PUBLIC");
+            if (string.IsNullOrEmpty(publicDir))
+            {
+                string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                if (!string.IsNullOrEmpty(userProfile))
+                    publicDir = Path.Combine(Path.GetDirectoryName(userProfile.TrimEnd('\\')), "Public");
+            }
+
+            return IsPathUnderDirectory(normalized, publicDir);
+        }
+
+        private static bool IsPathUnderDirectory(string path, string directory)
+        {
+            if (string.IsNullOrEmpty(path) || string.IsNullOrEmpty(directory))
+                return false;
+
+            string normalizedDir = MSData.NormalizeKnownPath(directory);
+            if (string.IsNullOrEmpty(normalizedDir))
+                return false;
+
+            return path.Equals(normalizedDir, StringComparison.OrdinalIgnoreCase) ||
+                   path.StartsWith(normalizedDir + "\\", StringComparison.OrdinalIgnoreCase);
+        }
+
         internal static bool HasMultipleExeExtensions(string filePath)
         {
             string name = Path.GetFileName(filePath);

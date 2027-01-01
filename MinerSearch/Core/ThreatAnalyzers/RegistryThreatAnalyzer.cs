@@ -550,8 +550,9 @@ namespace MSearch.Core.ThreatAnalyzers
                         
                         switch (sfxLevel)
                         {
+                            case SfxTrustLevel.Unsigned:
                             case SfxTrustLevel.BadCert:
-                                // Проблемная подпись — пониженный риск
+                                // Неподписанный или с проблемной подписью SFX в автозапуске — подозрителен
                                 if (!reg.ActionDelete)
                                 {
                                     risk += 1;
@@ -566,7 +567,7 @@ namespace MSearch.Core.ThreatAnalyzers
                                 break;
 
                             default:
-                                // Unsigned, Unknown или NotSfx — игнорируем
+                                // Unknown или NotSfx — игнорируем
                                 break;
                         }
                     }
