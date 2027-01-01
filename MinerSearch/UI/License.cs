@@ -2,7 +2,6 @@
 using MSearch.Core;
 using MSearch.Properties;
 using System;
-using System.Drawing;
 using System.Windows.Forms;
 
 namespace MSearch
@@ -29,6 +28,7 @@ namespace MSearch
         public License()
         {
             InitializeComponent();
+            UI.Theme.Apply(this);
         }
 
         protected override void OnLoad(EventArgs e)
@@ -37,7 +37,7 @@ namespace MSearch
 
             // Тень у borderless-окна есть не на всех системах (Win10 её не рисует),
             // поэтому рамка окна должна быть видимой сама по себе.
-            tableLayoutPanel1.BackColor = Color.FromArgb(160, 167, 178);
+            tableLayoutPanel1.BackColor = UI.Theme.DialogBorder;
 
             if (!ViewMode)
                 return;
@@ -66,6 +66,11 @@ namespace MSearch
 
             Label_LicenseCaption.Text = russian ? Resources._LicenseCaption_RU : Resources._LicenseCaption_EN;
             richTextBox1.Rtf = russian ? Resources._License_RU : Resources._License_EN;
+            // RTF supplies its own text colors, overriding the control's ForeColor.
+            richTextBox1.SelectAll();
+            richTextBox1.SelectionColor = UI.Theme.Text;
+            richTextBox1.Select(0, 0);
+            richTextBox1.ScrollToCaret();
             Accept_btn.Text = russian ? Resources._AcceptBtn_RU : Resources._AcceptBtn_EN;
             Exit_btn.Text = russian ? Resources._ExitBtn_RU : Resources._ExitBtn_EN;
         }

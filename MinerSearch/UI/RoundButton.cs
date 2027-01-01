@@ -22,6 +22,21 @@ namespace MSearch.UI
             FlatAppearance.BorderSize = 0;
         }
 
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (Enabled || !Theme.IsDark)
+            {
+                base.OnPaint(e);
+                return;
+            }
+
+            // WinForms ignores ForeColor on disabled buttons.
+            e.Graphics.Clear(Theme.DisabledBackground);
+            TextRenderer.DrawText(e.Graphics, Text, Font, ClientRectangle, Theme.DisabledText,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
+                TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+        }
+
 
 
         // Если цвет кнопки меняется динамически — рамка остаётся невидимой

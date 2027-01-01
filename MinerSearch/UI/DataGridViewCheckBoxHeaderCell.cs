@@ -59,13 +59,32 @@ namespace MSearch.UI
             else if (_checkState == CheckState.Indeterminate)
                 state |= ButtonState.Inactive;
 
-            ControlPaint.DrawCheckBox(graphics, checkboxRect, state);
+            if (Theme.IsDark)
+            {
+                using (var fill = new SolidBrush(_checkState == CheckState.Unchecked ? Theme.Card : Theme.Accent))
+                using (var outline = new Pen(Theme.Muted))
+                {
+                    graphics.FillRectangle(fill, checkboxRect);
+                    graphics.DrawRectangle(outline, checkboxRect);
+                }
+                if (_checkState == CheckState.Checked)
+                {
+                    using (var pen = new Pen(Color.White, Math.Max(2f, _size.Width / 7f)))
+                        graphics.DrawLines(pen, new[] {
+                            new Point(_location.X + _size.Width * 3 / 14, _location.Y + _size.Height * 7 / 14),
+                            new Point(_location.X + _size.Width * 6 / 14, _location.Y + _size.Height * 10 / 14),
+                            new Point(_location.X + _size.Width * 11 / 14, _location.Y + _size.Height * 4 / 14)
+                        });
+                }
+            }
+            else
+                ControlPaint.DrawCheckBox(graphics, checkboxRect, state);
 
             if (_checkState == CheckState.Indeterminate)
             {
                 int innerInset = DataGridView != null ? DataGridView.LogicalToDeviceUnits(4) : 4;
                 Rectangle inner = Rectangle.Inflate(checkboxRect, -innerInset, -innerInset);
-                graphics.FillRectangle(Brushes.Gray, inner);
+                graphics.FillRectangle(Theme.IsDark ? Brushes.White : Brushes.Gray, inner);
             }
 
             // Draw text manually to avoid overlap
@@ -82,13 +101,12 @@ namespace MSearch.UI
                         cellBounds.Height
                     );
 
-                    StringFormat sf = new StringFormat
+                    using (StringFormat sf = new StringFormat
                     {
                         LineAlignment = StringAlignment.Center,
                         Alignment = StringAlignment.Near
-                    };
-
-                    graphics.DrawString(headerText, cellStyle.Font, textBrush, textRect, sf);
+                    })
+                        graphics.DrawString(headerText, cellStyle.Font, textBrush, textRect, sf);
                 }
             }
         }

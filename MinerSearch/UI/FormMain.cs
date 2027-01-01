@@ -107,6 +107,22 @@ namespace MSearch.UI
             WirePageEvents();
             ShowPage(LaunchOptions.GetInstance.QuarantineMode ? "quarantine" : "scan");
             ApplyLanguage();
+            ApplyTheme();
+        }
+
+        private void ApplyTheme()
+        {
+            Theme.Apply(this);
+            // Only the active page is attached to panelContent.
+            foreach (Control page in new Control[] { _scanPage, _resultsPage, _settingsPage,
+                _aboutPage, _quarantinePage, _threatReviewPage })
+            {
+                if (page.Parent == null)
+                    Theme.Apply(page);
+            }
+            _resultsPage.RefreshRowColors();
+            _scanPage.ApplyTheme();
+            _threatReviewPage.RefreshRowColors();
         }
 
         /// <summary>
@@ -230,6 +246,7 @@ namespace MSearch.UI
             _resultsPage.OpenQuarantineRequested += delegate { ShowPage("quarantine"); };
             _quarantinePage.RefreshRequested += delegate { RefreshQuarantine(); };
             _settingsPage.LanguageChanged += delegate { ApplyLanguage(); };
+            _settingsPage.ThemeChanged += delegate { ApplyTheme(); };
 
             _threatReviewPage.Applied += delegate { CompleteThreatReview(); };
             _threatReviewPage.ContinueRequested += delegate { CompleteThreatReview(); };
@@ -387,7 +404,7 @@ namespace MSearch.UI
             // Enabled = false тоже рисует текст своим цветом, поэтому блокируем
             // логически: закрытие отменяет OnFormClosing при _reviewActive.
             buttonClose.Font = enabled ? _closeButtonFont : _closeButtonFontRegular;
-            buttonClose.ForeColor = enabled ? Theme.Sidebar : Theme.DisabledText;
+            buttonClose.ForeColor = enabled ? (Theme.IsDark ? Theme.Text : Theme.Sidebar) : Theme.DisabledText;
             // Сброс hover-подсветки: у недоступной кнопки она не нужна.
             buttonClose.BackColor = Theme.Background;
         }
@@ -771,6 +788,10 @@ namespace MSearch.UI
 
         protected override void WndProc(ref Message m)
         {
+            const int WM_SETTINGCHANGE = 0x001A;
+            if (m.Msg == WM_SETTINGCHANGE && _threatReviewPage != null && Theme.RefreshSystemTheme())
+                ApplyTheme();
+
             if (m.Msg == WM_NCHITTEST && WindowState == FormWindowState.Normal)
             {
                 base.WndProc(ref m);

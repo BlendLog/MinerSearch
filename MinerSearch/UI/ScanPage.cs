@@ -20,11 +20,19 @@ namespace MSearch.UI
 
         private bool _scanning;
         private bool _canStartSelective;
+        private readonly Rectangle _depthBounds;
         private Panel _hoveredCard;
 
         public ScanPage()
         {
             InitializeComponent();
+            _depthBounds = numericDepth.Bounds;
+            foreach (Control child in numericDepth.Controls)
+                if (!(child is TextBoxBase))
+                    child.Paint += PaintDepthArrows;
+            selectiveBottom.Paint += PaintFolderFrame;
+            textFolder.GotFocus += delegate { selectiveBottom.Invalidate(); };
+            textFolder.LostFocus += delegate { selectiveBottom.Invalidate(); };
             InitializeStageToggles();
 
             if (!IsInDesignMode)
@@ -234,6 +242,80 @@ namespace MSearch.UI
                 int inset = hovered ? Math.Max(1, (int)Math.Ceiling(pen.Width / 2f)) : 0;
                 e.Graphics.DrawRectangle(pen, inset, inset,
                     panel.Width - 1 - inset * 2, panel.Height - 1 - inset * 2);
+
+                if (panel == selectivePanel && Theme.IsDark)
+                {
+                    Rectangle depth = Rectangle.Inflate(numericDepth.Bounds, 3, 3);
+                    using (var fill = new SolidBrush(numericDepth.BackColor))
+                        e.Graphics.FillRectangle(fill, depth);
+                    e.Graphics.DrawRectangle(pen, depth);
+                }
+            }
+        }
+
+        internal void ApplyTheme()
+        {
+            BorderStyle border = Theme.IsDark ? BorderStyle.None : BorderStyle.Fixed3D;
+            numericDepth.BorderStyle = textFolder.BorderStyle = border;
+            numericDepth.Top = _depthBounds.Top + (_depthBounds.Height - numericDepth.Height) / 2;
+            selectivePanel.Invalidate();
+            textFolder.Top = (selectiveBottom.Height - textFolder.Height) / 2;
+            numericDepth.BackColor = Theme.IsDark ? Theme.Background : Theme.Card;
+            numericDepth.Invalidate(true);
+            LayoutFolderRow();
+            UpdateFolderColors();
+            UpdateStartSelectiveState();
+
+            if (Theme.IsDark)
+            {
+                buttonStop.BackColor = Color.FromArgb(99, 46, 52);
+                buttonStop.ForeColor = Color.FromArgb(255, 196, 196);
+                buttonStop.FlatAppearance.MouseOverBackColor = Color.FromArgb(125, 58, 64);
+            }
+            else
+            {
+                buttonStop.BackColor = Color.FromArgb(255, 240, 240);
+                buttonStop.ForeColor = Color.FromArgb(192, 48, 48);
+                buttonStop.FlatAppearance.MouseOverBackColor = Color.FromArgb(255, 196, 196);
+            }
+            buttonStop.FlatAppearance.BorderColor = buttonStop.BackColor;
+        }
+
+        private void UpdateFolderColors()
+        {
+            textFolder.BackColor = Theme.IsDark && textFolder.Enabled ? Theme.Background : Theme.Card;
+            buttonBrowse.BackColor = Theme.IsDark ? Theme.Track : Theme.Card;
+            selectiveBottom.Invalidate();
+        }
+
+        private void PaintFolderFrame(object sender, PaintEventArgs e)
+        {
+            if (!Theme.IsDark)
+                return;
+
+            Rectangle bounds = Rectangle.Inflate(textFolder.Bounds, 4, 3);
+            using (var fill = new SolidBrush(textFolder.BackColor))
+                e.Graphics.FillRectangle(fill, bounds);
+            using (var pen = new Pen(textFolder.Focused ? Theme.Accent : Theme.Border))
+                e.Graphics.DrawRectangle(pen, bounds);
+        }
+
+        private void PaintDepthArrows(object sender, PaintEventArgs e)
+        {
+            if (!Theme.IsDark)
+                return;
+
+            var buttons = (Control)sender;
+            int x = buttons.Width / 2;
+            int half = buttons.Height / 2;
+            e.Graphics.Clear(Theme.Track);
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            using (var pen = new Pen(buttons.Enabled ? Theme.Text : Theme.Muted, 1.4f))
+            {
+                int y = half / 2;
+                e.Graphics.DrawLines(pen, new[] { new Point(x - 3, y + 1), new Point(x, y - 2), new Point(x + 3, y + 1) });
+                y += half;
+                e.Graphics.DrawLines(pen, new[] { new Point(x - 3, y - 1), new Point(x, y + 2), new Point(x + 3, y - 1) });
             }
         }
 
@@ -285,8 +367,9 @@ namespace MSearch.UI
             if (right <= left)
                 return;
 
-            textFolder.Left = left;
-            textFolder.Width = right - left;
+            int inset = Theme.IsDark ? 4 : 0;
+            textFolder.Left = left + inset;
+            textFolder.Width = Math.Max(1, right - left - 2 * inset);
         }
 
         protected override void OnDpiChangedAfterParent(EventArgs e)
@@ -433,6 +516,7 @@ namespace MSearch.UI
             bool enabled = checkFolder.Checked && folderAllowed;
             textFolder.Enabled = enabled;
             buttonBrowse.Enabled = !_scanning && folderAllowed;
+            UpdateFolderColors();
             if (!enabled)
                 textFolder.Text = string.Empty;
         }
