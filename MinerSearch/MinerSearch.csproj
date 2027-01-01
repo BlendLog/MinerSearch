@@ -191,6 +191,9 @@
       <DependentUpon>QuarantinePage.cs</DependentUpon>
     </Compile>
     <Compile Include="UI\QuarantineConsoleHandler.cs" />
+    <Compile Include="UI\AccentProgressBar.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="UI\ThemeComboBox.cs">
       <SubType>Component</SubType>
     </Compile>

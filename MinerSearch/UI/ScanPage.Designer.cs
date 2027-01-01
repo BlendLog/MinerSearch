@@ -95,7 +95,7 @@ namespace MSearch.UI
             this.statusPanel = new System.Windows.Forms.Panel();
             this.labelStage = new System.Windows.Forms.Label();
             this.labelDetail = new System.Windows.Forms.Label();
-            this.progressScan = new System.Windows.Forms.ProgressBar();
+            this.progressScan = new MSearch.UI.AccentProgressBar();
             this.buttonStop = new MSearch.UI.RoundButton();
             this.countersTable = new System.Windows.Forms.TableLayoutPanel();
             this.panelFound = new System.Windows.Forms.Panel();
@@ -1523,7 +1523,7 @@ namespace MSearch.UI
         private System.Windows.Forms.Panel statusPanel;
         private System.Windows.Forms.Label labelStage;
         private System.Windows.Forms.Label labelDetail;
-        private System.Windows.Forms.ProgressBar progressScan;
+        private MSearch.UI.AccentProgressBar progressScan;
         private MSearch.UI.RoundButton buttonStop;
         private System.Windows.Forms.TableLayoutPanel countersTable;
         private System.Windows.Forms.Panel panelFound;
