@@ -189,7 +189,9 @@ namespace MSearch.UI
             this.labelTheme.ForeColor = this.labelLanguage.ForeColor;
             this.labelTheme.Margin = new System.Windows.Forms.Padding(0);
             this.labelTheme.Name = "labelTheme";
+            this.labelTheme.Size = new System.Drawing.Size(130, 19);
             this.labelTheme.TabIndex = 2;
+            this.labelTheme.Text = "labelTheme";
             //
             // comboTheme
             //

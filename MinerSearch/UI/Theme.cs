@@ -72,10 +72,12 @@ namespace MSearch.UI
         private static readonly ColorPair Caution = new ColorPair(Color.FromArgb(176, 118, 8), Color.FromArgb(255, 202, 105));
         private static readonly ColorPair Line = new ColorPair(Color.FromArgb(224, 228, 234), Color.FromArgb(65, 77, 95));
         private static readonly ColorPair Header = new ColorPair(Color.FromArgb(248, 249, 251), Color.FromArgb(42, 51, 67));
+        private static readonly ColorPair SidebarPair = new ColorPair(Color.FromArgb(26, 32, 44), Color.FromArgb(10, 14, 22));
+        private static readonly ColorPair SidebarHoverPair = new ColorPair(Color.FromArgb(38, 46, 61), Color.FromArgb(16, 21, 31));
         public static Color Background => Canvas.Current;
-        public static readonly Color Sidebar = Color.FromArgb(26, 32, 44);
+        public static Color Sidebar => SidebarPair.Current;
         public static readonly Color SidebarActive = Color.FromArgb(45, 108, 223);
-        public static readonly Color SidebarHover = Color.FromArgb(38, 46, 61);
+        public static Color SidebarHover => SidebarHoverPair.Current;
         public static readonly Color SidebarText = Color.FromArgb(198, 204, 214);
         public static readonly Color DisabledSidebarText = Color.FromArgb(124, 134, 150);
 
@@ -95,7 +97,7 @@ namespace MSearch.UI
         public static Color Track => IsDark ? Color.FromArgb(51, 62, 80) : Color.FromArgb(230, 234, 240);
 
         private static readonly ColorPair[] Backgrounds = {
-            Canvas, Surface, Line, Header,
+            SidebarPair, SidebarHoverPair, Canvas, Surface, Line, Header,
             new ColorPair(Color.FromArgb(228, 232, 238), Color.FromArgb(55, 66, 83)),
             new ColorPair(Color.FromArgb(240, 242, 246), Color.FromArgb(49, 59, 76)),
             new ColorPair(Color.FromArgb(235, 239, 245), Color.FromArgb(57, 69, 89)),
@@ -103,7 +105,7 @@ namespace MSearch.UI
             new ColorPair(Color.FromArgb(214, 221, 231), Color.FromArgb(45, 54, 72))
         };
         private static readonly ColorPair[] Foregrounds = {
-            PrimaryText, Hint, Error, Positive, Caution, new ColorPair(Sidebar, Color.FromArgb(230, 235, 245))
+            PrimaryText, Hint, Error, Positive, Caution, new ColorPair(Color.FromArgb(26, 32, 44), Color.FromArgb(230, 235, 245))
         };
 
         private static Color Map(Color value, ColorPair[] palette)
@@ -131,6 +133,40 @@ namespace MSearch.UI
                 StyleScrollBar(control, System.EventArgs.Empty);
         }
 
+        private static void PaintGridCorner(object sender, PaintEventArgs e)
+        {
+            if (!IsDark)
+                return;
+
+            DataGridView grid = sender as DataGridView;
+            if (grid == null)
+                return;
+
+            int width = 0;
+            int height = 0;
+            bool hasVertical = false;
+            bool hasHorizontal = false;
+            foreach (Control child in grid.Controls)
+            {
+                if (child is VScrollBar vertical && vertical.Visible)
+                {
+                    width = vertical.Width;
+                    hasVertical = true;
+                }
+                else if (child is HScrollBar horizontal && horizontal.Visible)
+                {
+                    height = horizontal.Height;
+                    hasHorizontal = true;
+                }
+            }
+
+            if (!hasVertical || !hasHorizontal)
+                return;
+
+            using (var brush = new SolidBrush(grid.BackgroundColor))
+                e.Graphics.FillRectangle(brush, grid.ClientSize.Width - width, grid.ClientSize.Height - height, width, height);
+        }
+
         public static void Apply(Control control)
         {
             if (control is RichTextBox || control is ScrollableControl scrollable && scrollable.AutoScroll)
@@ -153,6 +189,8 @@ namespace MSearch.UI
                 foreach (Control child in grid.Controls)
                     if (child is ScrollBar)
                         ApplyScrollBars(child);
+                grid.Paint -= PaintGridCorner;
+                grid.Paint += PaintGridCorner;
                 grid.Invalidate();
                 return;
             }

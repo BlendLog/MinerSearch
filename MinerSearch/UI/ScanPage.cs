@@ -265,6 +265,20 @@ namespace MSearch.UI
             LayoutFolderRow();
             UpdateFolderColors();
             UpdateStartSelectiveState();
+
+            if (Theme.IsDark)
+            {
+                buttonStop.BackColor = Color.FromArgb(99, 46, 52);
+                buttonStop.ForeColor = Color.FromArgb(255, 196, 196);
+                buttonStop.FlatAppearance.MouseOverBackColor = Color.FromArgb(125, 58, 64);
+            }
+            else
+            {
+                buttonStop.BackColor = Color.FromArgb(255, 240, 240);
+                buttonStop.ForeColor = Color.FromArgb(192, 48, 48);
+                buttonStop.FlatAppearance.MouseOverBackColor = Color.FromArgb(255, 196, 196);
+            }
+            buttonStop.FlatAppearance.BorderColor = buttonStop.BackColor;
         }
 
         private void UpdateFolderColors()
