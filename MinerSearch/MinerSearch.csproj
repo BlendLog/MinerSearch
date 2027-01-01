@@ -191,8 +191,12 @@
       <DependentUpon>QuarantinePage.cs</DependentUpon>
     </Compile>
     <Compile Include="UI\QuarantineConsoleHandler.cs" />
-    <Compile Include="UI\ThemeComboBox.cs" />
-    <Compile Include="UI\ThemeCheckBox.cs" />
+    <Compile Include="UI\ThemeComboBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="UI\ThemeCheckBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="UI\RoundButton.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -339,7 +343,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="bin\Release\" />
-    <Folder Include="Resources\" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\base\dbase.csproj">
