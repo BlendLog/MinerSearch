@@ -27,11 +27,12 @@ namespace MSearch.Core.Scanners
             ScanLockedDirectories(results, token);
             ScanKnownFiles(results, token);
             ScanPatternBasedDirectories(results, token);
+            ScanUnsignedVendorDirectories(results, token);
             ScanDoubleDotDirectories(results, token);
             ScanBloatedFiles(results, token);
             ScanCommonAppDataFiles(results, token);
             ScanSpecificLocations(results, token);
-            ScanUserCaches(results, token);
+            ScanExecBadLocation(results, token);
 
             return results;
         }
@@ -159,6 +160,97 @@ namespace MSearch.Core.Scanners
                     }
                 }
             }
+        }
+
+        private void ScanUnsignedVendorDirectories(List<IThreatObject> results, CancellationToken token)
+        {
+            var roots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            void AddRoot(string path)
+            {
+                if (!string.IsNullOrEmpty(path) && Directory.Exists(path))
+                    roots.Add(path);
+            }
+
+            AddRoot(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles));
+            AddRoot(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86));
+            AddRoot(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData));
+            AddRoot(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+            AddRoot(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
+
+            try
+            {
+                foreach (DriveInfo drive in DriveInfo.GetDrives())
+                {
+                    if (drive.DriveType == DriveType.Fixed && drive.IsReady)
+                        AddRoot(drive.RootDirectory.FullName);
+                }
+            }
+            catch { }
+
+            foreach (string root in roots)
+            {
+                token.ThrowIfCancellationRequested();
+
+                try
+                {
+                    foreach (string directory in Directory.EnumerateDirectories(root))
+                    {
+                        token.ThrowIfCancellationRequested();
+
+                        string directoryName = Path.GetFileName(directory);
+                        if (!MSData.GetInstance.VendorDirectoryRegex.IsMatch(directoryName))
+                            continue;
+
+                        if (!HasUnsignedVendorExe(directory, token))
+                            continue;
+
+                        ScanActivity.Report(directory);
+
+                        if (!MSData.GetInstance.obfStr1.Contains(directory, StringComparer.OrdinalIgnoreCase))
+                            MSData.GetInstance.obfStr1.Add(directory);
+
+                        results.Add(new DirectoryThreatObject(directory, directoryName, sourceTag: "obfStr1"));
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    if (LaunchOptions.GetInstance.verbose)
+                        AppConfig.GetInstance.LL.LogErrorMessage("_Error", ex);
+                }
+            }
+        }
+
+        private static bool HasUnsignedVendorExe(string directory, CancellationToken token)
+        {
+            try
+            {
+                foreach (string file in FileEnumerator.GetFiles(directory, "*.exe", 0, LaunchOptions.GetInstance.maxSubfolders, token))
+                {
+                    token.ThrowIfCancellationRequested();
+
+                    if (!MSData.GetInstance.UnsignedVendorExeRegex.IsMatch(Path.GetFileName(file)))
+                        continue;
+
+                    if (FileSystemManager.IsReparsePoint(file))
+                        continue;
+
+                    ScanActivity.Report(file);
+                    if (WinTrust.GetInstance.VerifyEmbeddedSignature(file, false) != WinVerifyTrustResult.Success)
+                        return true;
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch { }
+
+            return false;
         }
 
         /// <summary>
@@ -418,7 +510,7 @@ namespace MSearch.Core.Scanners
             }
         }
 
-        private void ScanUserCaches(List<IThreatObject> results, CancellationToken token)
+        private void ScanExecBadLocation(List<IThreatObject> results, CancellationToken token)
         {
             foreach (string cachesDir in MSData.GetInstance.exeForbiddenDirs)
             {
@@ -435,7 +527,7 @@ namespace MSearch.Core.Scanners
 
                         ScanActivity.Report(filePath);
 
-                        bool isScript = filePath.EndsWith(".ps1", StringComparison.OrdinalIgnoreCase);
+                        bool isScript = IsScriptFile(filePath);
                         if (!isScript && !FileChecker.IsExecutableWithFallback(filePath))
                             continue;
 
@@ -455,7 +547,7 @@ namespace MSearch.Core.Scanners
 
                             results.Add(new FileThreatObject(filePath, Path.GetFileName(filePath), scriptSize, "", "", scriptHash, WinVerifyTrustResult.FileNotSigned)
                             {
-                                SourceTag = "caches_script"
+                                SourceTag = "bad_location_script"
                             });
                             continue;
                         }
@@ -479,7 +571,7 @@ namespace MSearch.Core.Scanners
 
                         var fileThreat = new FileThreatObject(filePath, Path.GetFileName(filePath), fileSize, originalName, description, hash, trustResult)
                         {
-                            SourceTag = "caches_exec"
+                            SourceTag = "bad_location_exec"
                         };
 
                         results.Add(fileThreat);
@@ -494,6 +586,15 @@ namespace MSearch.Core.Scanners
                     AppConfig.GetInstance.LL.LogErrorMessage("_Error", ex);
                 }
             }
+        }
+
+        private static bool IsScriptFile(string filePath)
+        {
+            if (MSData.GetInstance.ScriptExtensions.Any(ext => filePath.EndsWith(ext, StringComparison.OrdinalIgnoreCase)))
+                return true;
+
+            return MSData.GetInstance.batchExtensions.Any(
+                ext => filePath.EndsWith(ext, StringComparison.OrdinalIgnoreCase));
         }
     }
 }

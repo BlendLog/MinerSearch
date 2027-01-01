@@ -97,7 +97,7 @@ namespace MSearch.UI
                 FlatStyle = FlatStyle.Flat,
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
                 FillWeight = 18F,
-                MinimumWidth = 170
+                MinimumWidth = LogicalToDeviceUnits(170)
             };
             dataGridReview.Columns.Add(colNewAction);
 
@@ -107,7 +107,7 @@ namespace MSearch.UI
                 ReadOnly = true,
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
                 FillWeight = 18F,
-                MinimumWidth = 170
+                MinimumWidth = LogicalToDeviceUnits(170)
             });
 
             dataGridReview.Columns.Add(new DataGridViewTextBoxColumn
@@ -116,7 +116,7 @@ namespace MSearch.UI
                 ReadOnly = true,
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
                 FillWeight = 13F,
-                MinimumWidth = 130
+                MinimumWidth = LogicalToDeviceUnits(130)
             });
 
             dataGridReview.Columns.Add(new DataGridViewTextBoxColumn
@@ -125,7 +125,7 @@ namespace MSearch.UI
                 ReadOnly = true,
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
                 FillWeight = 13F,
-                MinimumWidth = 150
+                MinimumWidth = LogicalToDeviceUnits(150)
             });
 
             dataGridReview.Columns.Add(new DataGridViewTextBoxColumn
@@ -134,15 +134,15 @@ namespace MSearch.UI
                 ReadOnly = true,
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
                 FillWeight = 38F,
-                MinimumWidth = 500
+                MinimumWidth = LogicalToDeviceUnits(500)
             });
 
             // Путь тянется мышью и может выйти за ширину окна (h-scroll),
             // чтобы можно было прочитать полный путь.
             DataGridViewColumn reviewPathColumn = dataGridReview.Columns[ColPath];
             reviewPathColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            reviewPathColumn.Width = 500;
-            reviewPathColumn.MinimumWidth = 300;
+            reviewPathColumn.Width = LogicalToDeviceUnits(500);
+            reviewPathColumn.MinimumWidth = LogicalToDeviceUnits(300);
             reviewPathColumn.Resizable = DataGridViewTriState.True;
 
             dataGridReview.ScrollBars = ScrollBars.Both;
@@ -158,6 +158,28 @@ namespace MSearch.UI
 
             dataGridReview.DefaultCellStyle.Font = Theme.Body;
             dataGridReview.DefaultCellStyle.BackColor = Color.White;
+            ApplyGridMetrics();
+        }
+
+        private void ApplyGridMetrics()
+        {
+            if (dataGridReview.Columns.Count == 0)
+                return;
+
+            dataGridReview.Columns[ColNewAction].MinimumWidth = LogicalToDeviceUnits(170);
+            dataGridReview.Columns[ColCurrentAction].MinimumWidth = LogicalToDeviceUnits(170);
+            dataGridReview.Columns[ColClass].MinimumWidth = LogicalToDeviceUnits(130);
+            dataGridReview.Columns[ColType].MinimumWidth = LogicalToDeviceUnits(150);
+            dataGridReview.Columns[ColPath].MinimumWidth = LogicalToDeviceUnits(300);
+            dataGridReview.Columns[ColPath].Width = LogicalToDeviceUnits(500);
+            dataGridReview.ColumnHeadersHeight = LogicalToDeviceUnits(36);
+            dataGridReview.RowTemplate.Height = LogicalToDeviceUnits(30);
+        }
+
+        protected override void OnDpiChangedAfterParent(EventArgs e)
+        {
+            base.OnDpiChangedAfterParent(e);
+            ApplyGridMetrics();
         }
 
         public void ApplyLanguage()
@@ -317,11 +339,34 @@ namespace MSearch.UI
 
         private void btnSkipAll_Click(object sender, EventArgs e)
         {
+            if (HasMaliciousDecisions())
+            {
+                DialogResult confirm = MessageBoxCustom.Show(
+                    L("_ReviewSkipAllWarning"),
+                    L("_ReviewTitle"),
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning);
+
+                if (confirm != DialogResult.Yes)
+                    return;
+            }
+
             dataGridReview.CancelEdit();
             ApplySkipAll();
 
             EventHandler handler = SkipAllRequested;
             if (handler != null) handler(this, EventArgs.Empty);
+        }
+
+        private bool HasMaliciousDecisions()
+        {
+            foreach (ThreatDecision decision in _decisions)
+            {
+                if (decision != null && decision.ObjectType == ScanObjectType.Malware)
+                    return true;
+            }
+
+            return false;
         }
 
         #endregion
@@ -426,6 +471,16 @@ namespace MSearch.UI
         {
             switch (kind)
             {
+                case ThreatObjectKind.File:
+                    FileThreatObject fileThreat = target as FileThreatObject;
+                    if (fileThreat != null &&
+                        fileThreat.AnalysisResult != null &&
+                        fileThreat.AnalysisResult.IsAccessDenied)
+                    {
+                        return new[] { ScanActionTypeUserSelected.Skip };
+                    }
+                    return new[] { ScanActionTypeUserSelected.Quarantine, ScanActionTypeUserSelected.Delete, ScanActionTypeUserSelected.Skip };
+
                 case ThreatObjectKind.Hosts:
                     return new[] { ScanActionTypeUserSelected.Cure, ScanActionTypeUserSelected.Delete, ScanActionTypeUserSelected.Skip };
 

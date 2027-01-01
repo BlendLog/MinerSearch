@@ -56,6 +56,7 @@ namespace MSearch
         private GraphicsPath _cachedPath;
         private int _cachedPathW;
         private int _cachedPathH;
+        private int _cachedPathRadius;
 
         public FormShadow()
         {
@@ -103,6 +104,13 @@ namespace MSearch
             InvalidateCache();
         }
 
+        protected override void OnDpiChanged(DpiChangedEventArgs e)
+        {
+            base.OnDpiChanged(e);
+            InvalidateCache();
+            Invalidate();
+        }
+
         protected override void OnPaint(PaintEventArgs e)
         {
             if (_isCompositionEnabled && _cachedBitmap != null)
@@ -140,24 +148,28 @@ namespace MSearch
 
         private void DrawShadow(Graphics g, int w, int h)
         {
-            using (var brush = new LinearGradientBrush(new Point(0, 0), new Point(0, SHADOW_SIZE + SHADOW_EXTRA),
+            int shadowSize = LogicalToDeviceUnits(SHADOW_SIZE);
+            int shadowExtra = LogicalToDeviceUnits(SHADOW_EXTRA);
+            int cornerRadius = LogicalToDeviceUnits(CORNER_RADIUS);
+
+            using (var brush = new LinearGradientBrush(new Point(0, 0), new Point(0, shadowSize + shadowExtra),
                 _shadowTopStart, _shadowTopEnd))
-                g.FillRectangle(brush, 0, 0, w, SHADOW_SIZE + SHADOW_EXTRA);
+                g.FillRectangle(brush, 0, 0, w, shadowSize + shadowExtra);
 
-            using (var brush = new LinearGradientBrush(new Point(0, h - SHADOW_SIZE), new Point(0, h),
+            using (var brush = new LinearGradientBrush(new Point(0, h - shadowSize), new Point(0, h),
                 _shadowBottomEnd, _shadowBottomStart))
-                g.FillRectangle(brush, 0, h - SHADOW_SIZE, w, SHADOW_SIZE);
+                g.FillRectangle(brush, 0, h - shadowSize, w, shadowSize);
 
-            using (var brush = new LinearGradientBrush(new Point(0, 0), new Point(SHADOW_SIZE, 0),
+            using (var brush = new LinearGradientBrush(new Point(0, 0), new Point(shadowSize, 0),
                 _shadowLeftStart, _shadowLeftEnd))
-                g.FillRectangle(brush, 0, 0, SHADOW_SIZE, h);
+                g.FillRectangle(brush, 0, 0, shadowSize, h);
 
-            using (var brush = new LinearGradientBrush(new Point(w - SHADOW_SIZE, 0), new Point(w, 0),
+            using (var brush = new LinearGradientBrush(new Point(w - shadowSize, 0), new Point(w, 0),
                 _shadowRightEnd, _shadowRightStart))
-                g.FillRectangle(brush, w - SHADOW_SIZE, 0, SHADOW_SIZE, h);
+                g.FillRectangle(brush, w - shadowSize, 0, shadowSize, h);
 
-            int cr2 = CORNER_RADIUS * 2;
-            using (var brush = new LinearGradientBrush(new Point(0, 0), new Point(CORNER_RADIUS, CORNER_RADIUS),
+            int cr2 = cornerRadius * 2;
+            using (var brush = new LinearGradientBrush(new Point(0, 0), new Point(cornerRadius, cornerRadius),
                 _cornerShadowStart, _cornerShadowEnd))
             {
                 g.FillEllipse(brush, 0, 0, cr2, cr2);
@@ -176,13 +188,15 @@ namespace MSearch
 
         private GraphicsPath GetRoundedRectPath(int w, int h)
         {
-            if (_cachedPath != null && _cachedPathW == w && _cachedPathH == h)
+            int radius = LogicalToDeviceUnits(CORNER_RADIUS);
+            if (_cachedPath != null && _cachedPathW == w && _cachedPathH == h && _cachedPathRadius == radius)
                 return _cachedPath;
 
             _cachedPath?.Dispose();
-            _cachedPath = CreateRoundedRectPath(0, 0, w, h, CORNER_RADIUS);
+            _cachedPath = CreateRoundedRectPath(0, 0, w, h, radius);
             _cachedPathW = w;
             _cachedPathH = h;
+            _cachedPathRadius = radius;
             return _cachedPath;
         }
 

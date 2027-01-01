@@ -113,6 +113,7 @@ namespace MSearch.Core.ThreatAnalyzers
             AnalyzeAutorun(reg, ref risk, ref isMalicious);
             AnalyzeLsaAuthenticationPackages(reg, ref risk, ref isMalicious);
             AnalyzeCustomClsids(reg, ref risk, ref isMalicious);
+            AnalyzeKnownMaliciousRegistry(reg, ref risk, ref isMalicious);
 
             if (risk == 0) yield break;
 
@@ -677,6 +678,133 @@ namespace MSearch.Core.ThreatAnalyzers
             {
                 AppConfig.GetInstance.LL.LogMessage("[.]", "_ClsidHandler", $"{guid} -> {handlerPath}", ConsoleColor.Gray);
             }
+        }
+
+        internal static bool IsKnownMaliciousRegistryTarget(RegistryThreatObject reg)
+        {
+            if (reg == null)
+                return false;
+
+            foreach (string entry in MSData.GetInstance.knownMaliciousRegistry)
+            {
+                string[] parts = entry.Split(new[] { '|' }, 3);
+                if (parts.Length < 2)
+                    continue;
+
+                if (!string.Equals(reg.Hive, parts[0], StringComparison.OrdinalIgnoreCase) ||
+                    !string.Equals(reg.KeyPath, parts[1], StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                string valueName = parts.Length > 2 ? parts[2] : string.Empty;
+                if (string.IsNullOrEmpty(valueName))
+                {
+                    if (reg.NodeType == RegistryNodeType.Key)
+                        return true;
+                }
+                else if (reg.NodeType == RegistryNodeType.Value &&
+                         string.Equals(reg.ValueName, valueName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void AnalyzeKnownMaliciousRegistry(RegistryThreatObject reg, ref int risk, ref bool isMalicious)
+        {
+            if (!IsKnownMaliciousRegistryTarget(reg))
+                return;
+
+            if (reg.NodeType == RegistryNodeType.Value)
+            {
+                if (!IsEncodedScriptValue(reg.ValueData))
+                    return;
+            }
+            else if (!HasMaliciousCacheBlocks(reg))
+            {
+                return;
+            }
+
+            risk += 3;
+            isMalicious = true;
+            reg.ActionQuarantine = true;
+            reg.ActionDelete = true;
+
+            string hiveShort = reg.Hive == "HKEY_LOCAL_MACHINE" ? "HKLM" : "HKCU";
+            string target = string.IsNullOrEmpty(reg.ValueName)
+                ? $@"{hiveShort}\{reg.KeyPath}"
+                : $@"{hiveShort}\{reg.KeyPath}\{reg.ValueName}";
+            AppConfig.GetInstance.LL.LogSuccessMessage("_MarkedForRemoval", target);
+        }
+
+        private static bool IsEncodedScriptValue(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return false;
+
+            string trimmed = value.Trim();
+            if (trimmed.Length < 64 || trimmed.Length > 4 * 1024 * 1024)
+                return false;
+
+            byte[] raw;
+            try
+            {
+                raw = Convert.FromBase64String(trimmed);
+            }
+            catch (FormatException)
+            {
+                return false;
+            }
+            catch (OverflowException)
+            {
+                return false;
+            }
+
+            if (raw.Length < 32)
+                return false;
+
+            int printable = 0;
+            foreach (byte b in raw)
+            {
+                if ((b >= 0x20 && b < 0x7f) || b == '\r' || b == '\n' || b == '\t')
+                    printable++;
+            }
+            return printable * 100 >= raw.Length * 90;
+        }
+
+        private static bool HasMaliciousCacheBlocks(RegistryThreatObject reg)
+        {
+            if (reg.NodeType != RegistryNodeType.Key ||
+                string.IsNullOrEmpty(reg.KeyPath) ||
+                reg.KeyPath.IndexOf(@"\Classes\CLSID\", StringComparison.OrdinalIgnoreCase) < 0)
+                return false;
+
+            string instancePath = reg.KeyPath.EndsWith(@"\Instance", StringComparison.OrdinalIgnoreCase)
+                ? reg.KeyPath
+                : reg.KeyPath.TrimEnd('\\') + @"\Instance";
+
+            try
+            {
+                RegistryKey baseKey = reg.Hive == "HKEY_LOCAL_MACHINE" ? Registry.LocalMachine : Registry.CurrentUser;
+                using (RegistryKey instanceKey = baseKey.OpenSubKey(instancePath))
+                {
+                    if (instanceKey == null)
+                        return false;
+
+                    foreach (string valueName in instanceKey.GetValueNames())
+                    {
+                        if (valueName.StartsWith("CacheBlock_", StringComparison.OrdinalIgnoreCase))
+                            return true;
+                    }
+                }
+            }
+            catch
+            {
+                return false;
+            }
+
+            return false;
         }
 
         private void AnalyzeAppPaths(RegistryThreatObject reg, ref int risk, ref bool isMalicious)

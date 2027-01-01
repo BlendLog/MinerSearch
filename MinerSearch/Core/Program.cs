@@ -603,6 +603,13 @@ namespace MSearch
             }
             else Console.ForegroundColor = ConsoleColor.DarkCyan;
 
+            try
+            {
+                if (Console.CursorLeft != 0)
+                    Console.WriteLine();
+            }
+            catch { }
+
             Console.WriteLine("\t╔════════════════════════════════════════════════════════════════════════════════════════╗");
             Console.WriteLine("\t║███╗   ███╗██╗███╗   ██╗███████╗██████╗ ███████╗███████╗ █████╗ ██████╗  ██████╗██╗  ██╗║");
             Console.WriteLine("\t║████╗ ████║██║████╗  ██║██╔════╝██╔══██╗██╔════╝██╔════╝██╔══██╗██╔══██╗██╔════╝██║  ██║║");

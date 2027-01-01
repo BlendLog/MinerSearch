@@ -79,6 +79,24 @@ namespace MSearch.Properties {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Official page.
+        /// </summary>
+        internal static string _About_OfficialLink_EN {
+            get {
+                return ResourceManager.GetString("_About_OfficialLink_EN", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Официальная страница.
+        /// </summary>
+        internal static string _About_OfficialLink_RU {
+            get {
+                return ResourceManager.GetString("_About_OfficialLink_RU", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на MinerSearch is not a complete replacement for an antivirus. The program performs an additional system check and may delete files. Use it at your own risk..
         /// </summary>
         internal static string _About_Disclaimer_EN {
@@ -1933,20 +1951,20 @@ namespace MSearch.Properties {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Executable file in the user cache directory:.
+        ///   Looks up a localized string similar to Executable file in a forbidden directory:.
         /// </summary>
-        internal static string _ExecutableInUserCaches_EN {
+        internal static string _ExecutableInBadLocation_EN {
             get {
-                return ResourceManager.GetString("_ExecutableInUserCaches_EN", resourceCulture);
+                return ResourceManager.GetString("_ExecutableInBadLocation_EN", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Исполняемый файл в кэш-каталоге пользователя:.
+        ///   Looks up a localized string similar to Исполняемый файл в запрещённом каталоге:.
         /// </summary>
-        internal static string _ExecutableInUserCaches_RU {
+        internal static string _ExecutableInBadLocation_RU {
             get {
-                return ResourceManager.GetString("_ExecutableInUserCaches_RU", resourceCulture);
+                return ResourceManager.GetString("_ExecutableInBadLocation_RU", resourceCulture);
             }
         }
         
@@ -4996,6 +5014,24 @@ namespace MSearch.Properties {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Log disabled.
+        /// </summary>
+        internal static string _Results_LogDisabled_EN {
+            get {
+                return ResourceManager.GetString("_Results_LogDisabled_EN", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Лог отключен.
+        /// </summary>
+        internal static string _Results_LogDisabled_RU {
+            get {
+                return ResourceManager.GetString("_Results_LogDisabled_RU", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Open log.
         /// </summary>
         internal static string _Results_OpenLog_EN {
@@ -5199,6 +5235,24 @@ namespace MSearch.Properties {
         internal static string _ReviewSkipAllBtn_RU {
             get {
                 return ResourceManager.GetString("_ReviewSkipAllBtn_RU", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на There are malicious objects. Skip anyway?.
+        /// </summary>
+        internal static string _ReviewSkipAllWarning_EN {
+            get {
+                return ResourceManager.GetString("_ReviewSkipAllWarning_EN", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Среди объектов есть вредоносные. Всё равно пропустить?.
+        /// </summary>
+        internal static string _ReviewSkipAllWarning_RU {
+            get {
+                return ResourceManager.GetString("_ReviewSkipAllWarning_RU", resourceCulture);
             }
         }
         
@@ -6103,20 +6157,20 @@ namespace MSearch.Properties {
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на PowerShell script in the user cache directory:.
+        ///   Looks up a localized string similar to Script in a forbidden directory:.
         /// </summary>
-        internal static string _ScriptInUserCaches_EN {
+        internal static string _ScriptInBadLocation_EN {
             get {
-                return ResourceManager.GetString("_ScriptInUserCaches_EN", resourceCulture);
+                return ResourceManager.GetString("_ScriptInBadLocation_EN", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Ищет локализованную строку, похожую на Скрипт PowerShell в кэш-каталоге пользователя:.
+        ///   Looks up a localized string similar to Скрипт в запрещённом каталоге:.
         /// </summary>
-        internal static string _ScriptInUserCaches_RU {
+        internal static string _ScriptInBadLocation_RU {
             get {
-                return ResourceManager.GetString("_ScriptInUserCaches_RU", resourceCulture);
+                return ResourceManager.GetString("_ScriptInBadLocation_RU", resourceCulture);
             }
         }
         
@@ -6171,6 +6225,24 @@ namespace MSearch.Properties {
         internal static string _Selective_ClearAll_RU {
             get {
                 return ResourceManager.GetString("_Selective_ClearAll_RU", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Select all.
+        /// </summary>
+        internal static string _Selective_SelectAll_EN {
+            get {
+                return ResourceManager.GetString("_Selective_SelectAll_EN", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Выбрать всё.
+        /// </summary>
+        internal static string _Selective_SelectAll_RU {
+            get {
+                return ResourceManager.GetString("_Selective_SelectAll_RU", resourceCulture);
             }
         }
         
@@ -8043,6 +8115,106 @@ namespace MSearch.Properties {
         internal static string _YesBtn_RU {
             get {
                 return ResourceManager.GetString("_YesBtn_RU", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет ресурс рисунка About.
+        /// </summary>
+        internal static System.Drawing.Bitmap IconAbout {
+            get {
+                object obj = ResourceManager.GetObject("IconAbout", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет ресурс рисунка AboutActive.
+        /// </summary>
+        internal static System.Drawing.Bitmap IconAboutActive {
+            get {
+                object obj = ResourceManager.GetObject("IconAboutActive", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет ресурс рисунка Quarantine.
+        /// </summary>
+        internal static System.Drawing.Bitmap IconQuarantine {
+            get {
+                object obj = ResourceManager.GetObject("IconQuarantine", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет ресурс рисунка QuarantineActive.
+        /// </summary>
+        internal static System.Drawing.Bitmap IconQuarantineActive {
+            get {
+                object obj = ResourceManager.GetObject("IconQuarantineActive", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет ресурс рисунка Results.
+        /// </summary>
+        internal static System.Drawing.Bitmap IconResults {
+            get {
+                object obj = ResourceManager.GetObject("IconResults", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет ресурс рисунка ResultsActive.
+        /// </summary>
+        internal static System.Drawing.Bitmap IconResultsActive {
+            get {
+                object obj = ResourceManager.GetObject("IconResultsActive", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет ресурс рисунка Scan.
+        /// </summary>
+        internal static System.Drawing.Bitmap IconScan {
+            get {
+                object obj = ResourceManager.GetObject("IconScan", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет ресурс рисунка ScanActive.
+        /// </summary>
+        internal static System.Drawing.Bitmap IconScanActive {
+            get {
+                object obj = ResourceManager.GetObject("IconScanActive", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет ресурс рисунка Settings.
+        /// </summary>
+        internal static System.Drawing.Bitmap IconSettings {
+            get {
+                object obj = ResourceManager.GetObject("IconSettings", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет ресурс рисунка SettingsActive.
+        /// </summary>
+        internal static System.Drawing.Bitmap IconSettingsActive {
+            get {
+                object obj = ResourceManager.GetObject("IconSettingsActive", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
             }
         }
     }

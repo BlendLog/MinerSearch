@@ -35,8 +35,15 @@ namespace MSearch.UI
         /// </summary>
         private void UpdateDisclaimerWidth()
         {
-            int width = Math.Max(200, panelCard.ClientSize.Width - 48);
+            int width = Math.Max(LogicalToDeviceUnits(200),
+                panelCard.ClientSize.Width - LogicalToDeviceUnits(48));
             labelDisclaimer.MaximumSize = new Size(width, 0);
+        }
+
+        protected override void OnDpiChangedAfterParent(EventArgs e)
+        {
+            base.OnDpiChangedAfterParent(e);
+            UpdateDisclaimerWidth();
         }
 
         private static bool IsInDesignMode
@@ -62,9 +69,9 @@ namespace MSearch.UI
             catch { }
         }
 
-        private void linkTelegram_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        private void linkOfficial_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            OpenUrl("https://t.me/MinerSearch_blog");
+            OpenUrl("https://blendlog.github.io");
         }
 
         private static void OpenUrl(string url)
@@ -77,6 +84,7 @@ namespace MSearch.UI
             labelTitle.Text = L("_About");
             labelVersion.Text = L("_About_Version").Replace("#VERSION#", AppConfig.GetInstance.CurrentVersion);
             labelDeviceIdCaption.Text = L("_About_DeviceId");
+            labelOfficialLinkCaption.Text = L("_About_OfficialLink");
             labelDisclaimer.Text = L("_About_Disclaimer");
         }
 

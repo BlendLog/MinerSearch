@@ -1413,9 +1413,69 @@ namespace MSearch
             }
         }
 
+        internal static bool IsAppContainerProcess(int pid)
+        {
+            if (pid <= 0) return false;
+
+            IntPtr hProcess = IntPtr.Zero;
+            IntPtr token = IntPtr.Zero;
+            IntPtr buffer = IntPtr.Zero;
+            try
+            {
+                hProcess = Native.OpenProcess(Native.PROCESS_QUERY_LIMITED_INFORMATION, false, pid);
+                if (hProcess == IntPtr.Zero) return false;
+
+                if (!Native.OpenProcessToken(hProcess, Native.TOKEN_QUERY, out token)) return false;
+
+                int size = sizeof(int);
+                buffer = Marshal.AllocHGlobal(size);
+                int returnLength;
+                // TokenIsAppContainer = 29
+                if (!Native.GetTokenInformation(token, 29, buffer, size, out returnLength)) return false;
+
+                return Marshal.ReadInt32(buffer) != 0;
+            }
+            catch
+            {
+                return false;
+            }
+            finally
+            {
+                if (buffer != IntPtr.Zero) Marshal.FreeHGlobal(buffer);
+                if (token != IntPtr.Zero) Native.CloseHandle(token);
+                if (hProcess != IntPtr.Zero) Native.CloseHandle(hProcess);
+            }
+        }
+
+        internal static bool IsPackagedProcess(int pid)
+        {
+            if (pid <= 0) return false;
+
+            IntPtr hProcess = IntPtr.Zero;
+            try
+            {
+                hProcess = Native.OpenProcess(Native.PROCESS_QUERY_LIMITED_INFORMATION, false, pid);
+                if (hProcess == IntPtr.Zero) return false;
+
+                uint length = 0;
+                int result = Native.GetPackageFullName(hProcess, ref length, IntPtr.Zero);
+                // ERROR_SUCCESS / ERROR_INSUFFICIENT_BUFFER: process has package identity (Store/MSIX app).
+                return result == 0 || result == 122;
+            }
+            catch
+            {
+                return false;
+            }
+            finally
+            {
+                if (hProcess != IntPtr.Zero) Native.CloseHandle(hProcess);
+            }
+        }
+
         public static bool IsProcessHollowed(int pid)
         {
             if (pid == 0 || pid == 4) return false;
+            if (IsAppContainerProcess(pid) || IsPackagedProcess(pid)) return false;
 
             IntPtr hProcess = IntPtr.Zero;
             try
@@ -1441,8 +1501,12 @@ namespace MSearch
                         var pathFromMemoryMap = new StringBuilder(MAX_PATH_BUFFER);
                         uint memoryPathLength = Native.GetMappedFileName(hProcess, hModule, pathFromMemoryMap, MAX_PATH_BUFFER);
 
+                        // Недоступность отображения (PPL/ACL) не является признаком hollowing;
+                        // отсутствие файлового отображения у доступного модуля — признак hollowing.
                         if (memoryPathLength == 0)
                         {
+                            if (Marshal.GetLastWin32Error() == 5) // ERROR_ACCESS_DENIED
+                                continue;
                             return true;
                         }
                     }
@@ -2709,6 +2773,37 @@ namespace MSearch
             return tag == Native.IO_REPARSE_TAG_APPEXECLINK;
         }
 
+        internal static bool IsProtectedStorePath(string path)
+        {
+            string normalized = MSData.NormalizeKnownPath(path);
+            if (normalized.Length < 3 || normalized[1] != ':' || normalized[2] != '\\')
+                return false;
+
+            string relative = normalized.Substring(3);
+            return relative.StartsWith(@"XboxGames\", StringComparison.OrdinalIgnoreCase) ||
+                   relative.StartsWith(@"WindowsApps\", StringComparison.OrdinalIgnoreCase) ||
+                   relative.StartsWith(@"Program Files\WindowsApps\", StringComparison.OrdinalIgnoreCase) ||
+                   relative.StartsWith(@"Program Files (x86)\WindowsApps\", StringComparison.OrdinalIgnoreCase);
+        }
+
+        internal static bool IsProtectedStoreFile(string path)
+        {
+            return HasGamingProtectionEa(path) || IsProtectedStorePath(path);
+        }
+
+        private static bool HasGamingProtectionEa(string path)
+        {
+            try
+            {
+                return NativeFileOperations.HasExtendedAttribute(path, "$Kernel.Gaming.Encrypted") ||
+                       NativeFileOperations.HasExtendedAttribute(path, "$Kernel.Gaming.Locked");
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         internal static bool IsOnlyInvisibleCharacters(string input)
         {
             // Расширенный набор: zero-width chars, bidi controls, word joiners, narrow spaces, BOM
@@ -2988,6 +3083,13 @@ namespace MSearch
 
     public class OSExtensions
     {
+        private static readonly HashSet<string> VirtualSystemProfiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "DefaultAccount",
+            "WDAGUtilityAccount",
+            "defaultuser0"
+        };
+
         internal static bool IsWinPEEnv()
         {
             return
@@ -3135,7 +3237,9 @@ namespace MSearch
                 for (int i = 0; i < entriesRead; i++)
                 {
                     Native.USER_INFO_0 userInfo = (Native.USER_INFO_0)Marshal.PtrToStructure(current, typeof(Native.USER_INFO_0));
-                    users.Add(userInfo.Username);
+                    string userName = userInfo.Username;
+                    if (!VirtualSystemProfiles.Contains(userName))
+                        users.Add(userName);
                     current += Marshal.SizeOf(typeof(Native.USER_INFO_0));
                 }
 

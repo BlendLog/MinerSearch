@@ -2,11 +2,13 @@ using DBase;
 using Microsoft.Win32;
 using MSearch.Core.Managers;
 using MSearch.Core.Scanners;
+using MSearch.Core.ThreatAnalyzers;
 using MSearch.Core.ThreatDecisions;
 using MSearch.Core.ThreatObjects;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Threading;
 
@@ -598,7 +600,7 @@ namespace MSearch.Core
                 AppConfig.GetInstance.LL.LogErrorMessage("_Error", ex);
             }
 
-            AppConfig.GetInstance.LL.LogJustDisplayMessage("\t\t", "_ScanCanceled", "\n", ConsoleColor.Yellow);
+            LocalizedLogger.LogScanCanceled();
 
             return Finish(result, stopwatch);
         }
@@ -817,6 +819,15 @@ namespace MSearch.Core
                     {
                         if (action == null) continue;
 
+                        if (!string.IsNullOrEmpty(action.Path))
+                        {
+                            string expandedActionPath = Environment.ExpandEnvironmentVariables(action.Path.Trim().Trim('"'));
+                            if (MSData.GetInstance.IsKnownMaliciousPath(expandedActionPath))
+                            {
+                                return true;
+                            }
+                        }
+
                         if (!string.IsNullOrEmpty(action.Path) &&
                             (MSData.GetInstance.ContainsKnownMaliciousDir(action.Path) ||
                              MSData.GetInstance.IsUnderKnownMaliciousDir(action.Path)))
@@ -837,6 +848,9 @@ namespace MSearch.Core
             RegistryThreatObject reg = target as RegistryThreatObject;
             if (reg != null)
             {
+                if (RegistryThreatAnalyzer.IsKnownMaliciousRegistryTarget(reg))
+                    return true;
+
                 if (reg.Hive == "HKEY_CURRENT_USER" &&
                     reg.SectionName != null &&
                     reg.SectionName.EndsWith("Custom CLSIDs", StringComparison.Ordinal) &&
@@ -848,6 +862,23 @@ namespace MSearch.Core
                         clsidKey = clsidKey.Substring(slashIndex + 1);
 
                     if (MSData.GetInstance.badClsidHandlers.Contains(clsidKey.Trim('{', '}'), StringComparer.OrdinalIgnoreCase))
+                        return true;
+                }
+
+                if (reg.NodeType == RegistryNodeType.Key &&
+                    reg.KeyPath != null &&
+                    reg.KeyPath.Contains(MSData.GetInstance.queries["appl0cker"]) &&
+                    MSData.GetInstance.badApplockerRules.Contains(Path.GetFileName(reg.KeyPath), StringComparer.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+
+                if (reg.NodeType == RegistryNodeType.Value &&
+                    reg.KeyPath != null &&
+                    reg.KeyPath.Equals(MSData.GetInstance.queries["ExplorerDisallowRun"], StringComparison.OrdinalIgnoreCase))
+                {
+                    string exeName = Path.GetFileName(reg.ValueData);
+                    if (!MSData.GetInstance.DisallowRunIgnoreList.Contains(exeName, StringComparer.OrdinalIgnoreCase))
                         return true;
                 }
 

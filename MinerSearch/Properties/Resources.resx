@@ -2429,11 +2429,11 @@ Do you want to continue?
   <data name="_ProcessMshta_RU" xml:space="preserve">
     <value>Подозрительное использование mshta:</value>
   </data>
-  <data name="_ExecutableInUserCaches_EN" xml:space="preserve">
-    <value>Executable file in the user cache directory:</value>
+  <data name="_ExecutableInBadLocation_EN" xml:space="preserve">
+    <value>Executable file in a forbidden directory:</value>
   </data>
-  <data name="_ExecutableInUserCaches_RU" xml:space="preserve">
-    <value>Исполняемый файл в кэш-каталоге пользователя:</value>
+  <data name="_ExecutableInBadLocation_RU" xml:space="preserve">
+    <value>Исполняемый файл в запрещённом каталоге:</value>
   </data>
   <data name="_CachesScriptTask_EN" xml:space="preserve">
     <value>Task runs a script from the Windows cache:</value>
@@ -2441,11 +2441,11 @@ Do you want to continue?
   <data name="_CachesScriptTask_RU" xml:space="preserve">
     <value>Задача запускает скрипт из кэша Windows:</value>
   </data>
-  <data name="_ScriptInUserCaches_EN" xml:space="preserve">
-    <value>PowerShell script in the user cache directory:</value>
+  <data name="_ScriptInBadLocation_EN" xml:space="preserve">
+    <value>Script in a forbidden directory:</value>
   </data>
-  <data name="_ScriptInUserCaches_RU" xml:space="preserve">
-    <value>Скрипт PowerShell в кэш-каталоге пользователя:</value>
+  <data name="_ScriptInBadLocation_RU" xml:space="preserve">
+    <value>Скрипт в запрещённом каталоге:</value>
   </data>
   <data name="_PowerShellScriptMalicious_EN" xml:space="preserve">
     <value>Malicious PowerShell script:</value>
@@ -2615,6 +2615,12 @@ Do you want to continue?
   <data name="_Selective_ClearAll_EN" xml:space="preserve">
     <value>Clear selection</value>
   </data>
+  <data name="_Selective_SelectAll_RU" xml:space="preserve">
+    <value>Выбрать всё</value>
+  </data>
+  <data name="_Selective_SelectAll_EN" xml:space="preserve">
+    <value>Select all</value>
+  </data>
   <data name="_ScanStart_RU" xml:space="preserve">
     <value>Начать проверку</value>
   </data>
@@ -2741,6 +2747,12 @@ Do you want to continue?
   <data name="_Results_EmptyHint_EN" xml:space="preserve">
     <value>Start a scan on the Scan tab</value>
   </data>
+  <data name="_Results_LogDisabled_RU" xml:space="preserve">
+    <value>Лог отключен</value>
+  </data>
+  <data name="_Results_LogDisabled_EN" xml:space="preserve">
+    <value>Log disabled</value>
+  </data>
   <data name="_Results_OpenLog_RU" xml:space="preserve">
     <value>Открыть лог</value>
   </data>
@@ -2836,6 +2848,12 @@ Do you want to continue?
   </data>
   <data name="_About_DeviceId_EN" xml:space="preserve">
     <value>Device ID (click to copy)</value>
+  </data>
+  <data name="_About_OfficialLink_RU" xml:space="preserve">
+    <value>Официальная страница</value>
+  </data>
+  <data name="_About_OfficialLink_EN" xml:space="preserve">
+    <value>Official page</value>
   </data>
   <data name="_About_Disclaimer_RU" xml:space="preserve">
     <value>MinerSearch не является полноценной заменой антивируса. Программа выполняет дополнительную проверку системы и может удалять файлы. Используйте её на свой страх и риск.</value>
@@ -2939,6 +2957,12 @@ Do you want to continue?
   <data name="_ReviewSkipAllBtn_EN" xml:space="preserve">
     <value>Skip all</value>
   </data>
+  <data name="_ReviewSkipAllWarning_RU" xml:space="preserve">
+    <value>Среди объектов есть вредоносные. Всё равно пропустить?</value>
+  </data>
+  <data name="_ReviewSkipAllWarning_EN" xml:space="preserve">
+    <value>There are malicious objects. Skip anyway?</value>
+  </data>
   <data name="_LogFileNotFound_EN" xml:space="preserve">
     <value>Log file not found</value>
   </data>
@@ -3002,5 +3026,35 @@ No — choose a folder</value>
   </data>
   <data name="_Selective_VerboseLog_EN" xml:space="preserve">
     <value>Detailed log</value>
+  </data>
+  <data name="IconScan" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Icons\scan.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="IconScanActive" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Icons\scan_active.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="IconResults" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Icons\results.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="IconResultsActive" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Icons\results_active.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="IconQuarantine" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Icons\quarantine.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="IconQuarantineActive" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Icons\quarantine_active.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="IconSettings" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Icons\settings.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="IconSettingsActive" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Icons\settings_active.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="IconAbout" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Icons\about.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="IconAboutActive" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Icons\about_active.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
 </root>

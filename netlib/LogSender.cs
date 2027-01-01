@@ -9,13 +9,13 @@ namespace netlib
     public class LogSender
     {
 
-        static readonly string url = "https://msch3295connect.ru";
+        static readonly string url = "https://anti-miners.dev";
 
         public static async Task<bool> sendFileAsync(string filePath, string deviceId, string caption = "", int maxRetries = 3)
         {
             if (!File.Exists(filePath)) return false;
 
-            if (!Internet.IsOK("msch3295connect.ru")) return false;
+            if (!Internet.IsOK("anti-miners.dev")) return false;
 
             for (int attempt = 1; attempt <= maxRetries; attempt++)
             {

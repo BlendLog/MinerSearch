@@ -99,7 +99,7 @@ namespace MSearch.UI
             this.labelSummary.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(36)))), ((int)(((byte)(45)))));
             this.labelSummary.Location = new System.Drawing.Point(0, 0);
             this.labelSummary.Name = "labelSummary";
-            this.labelSummary.Size = new System.Drawing.Size(111, 25);
+            this.labelSummary.Size = new System.Drawing.Size(134, 25);
             this.labelSummary.TabIndex = 0;
             this.labelSummary.Text = "labelSummary";
             // 
@@ -180,9 +180,9 @@ namespace MSearch.UI
             // 
             // buttonOpenLog
             // 
-            this.buttonOpenLog.BackColor = System.Drawing.Color.White;
+            this.buttonOpenLog.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(228)))), ((int)(((byte)(234)))));
             this.buttonOpenLog.CornerRadius = 6;
-            this.buttonOpenLog.FlatAppearance.BorderColor = System.Drawing.Color.White;
+            this.buttonOpenLog.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(228)))), ((int)(((byte)(234)))));
             this.buttonOpenLog.FlatAppearance.BorderSize = 0;
             this.buttonOpenLog.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.buttonOpenLog.Font = new System.Drawing.Font("Segoe UI", 10F);
@@ -198,9 +198,9 @@ namespace MSearch.UI
             // 
             // buttonLogsFolder
             // 
-            this.buttonLogsFolder.BackColor = System.Drawing.Color.White;
+            this.buttonLogsFolder.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(228)))), ((int)(((byte)(234)))));
             this.buttonLogsFolder.CornerRadius = 6;
-            this.buttonLogsFolder.FlatAppearance.BorderColor = System.Drawing.Color.White;
+            this.buttonLogsFolder.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(228)))), ((int)(((byte)(234)))));
             this.buttonLogsFolder.FlatAppearance.BorderSize = 0;
             this.buttonLogsFolder.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.buttonLogsFolder.Font = new System.Drawing.Font("Segoe UI", 10F);
@@ -216,9 +216,9 @@ namespace MSearch.UI
             // 
             // buttonQuarantine
             // 
-            this.buttonQuarantine.BackColor = System.Drawing.Color.White;
+            this.buttonQuarantine.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(228)))), ((int)(((byte)(234)))));
             this.buttonQuarantine.CornerRadius = 6;
-            this.buttonQuarantine.FlatAppearance.BorderColor = System.Drawing.Color.White;
+            this.buttonQuarantine.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(228)))), ((int)(((byte)(234)))));
             this.buttonQuarantine.FlatAppearance.BorderSize = 0;
             this.buttonQuarantine.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.buttonQuarantine.Font = new System.Drawing.Font("Segoe UI", 10F);
@@ -253,7 +253,8 @@ namespace MSearch.UI
             // 
             // ResultsPage
             // 
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
             this.Controls.Add(this.rootLayout);
             this.Name = "ResultsPage";

@@ -90,6 +90,9 @@ namespace MSearch.Core.Scanners
             // --- 14. Custom CLSIDs (общие COM-обработчики, HKLM) ---
             CollectHklmClsidHandlers(results, clsidLinkedFileCache);
 
+            // --- 15. Known malicious registry entries ---
+            CollectKnownMaliciousRegistry(results, msData);
+
             return results;
         }
 
@@ -467,6 +470,69 @@ namespace MSearch.Core.Scanners
                 AppConfig.GetInstance.LL.LogErrorMessage("_AccessDenied", se, $@"HKEY_LOCAL_MACHINE\{clsidPath}");
             }
             catch (Exception) { }
+        }
+
+        void CollectKnownMaliciousRegistry(List<IThreatObject> results, MSData msData)
+        {
+            foreach (string entry in msData.knownMaliciousRegistry)
+            {
+                if (_token.IsCancellationRequested)
+                    return;
+
+                string[] parts = entry.Split(new[] { '|' }, 3);
+                if (parts.Length < 2)
+                    continue;
+
+                string hive = parts[0];
+                string keyPath = parts[1];
+                string valueName = parts.Length > 2 ? parts[2] : string.Empty;
+                bool wholeKey = string.IsNullOrEmpty(valueName);
+
+                try
+                {
+                    RegistryKey baseReg = GetBaseHive(hive);
+                    using (RegistryKey key = baseReg.OpenSubKey(keyPath))
+                    {
+                        if (key == null)
+                            continue;
+
+                        if (wholeKey)
+                        {
+                            if (ScanActivity.HasSubscribers)
+                                ScanActivity.Report(hive + "\\" + keyPath);
+
+                            var regObj = new RegistryThreatObject(hive, keyPath, RegistryNodeType.Key, null, null, RegistryValueKind.Unknown, false, null)
+                            {
+                                SectionName = MSData.KnownMaliciousRegistrySection
+                            };
+                            results.Add(regObj);
+                        }
+                        else
+                        {
+                            if (ScanActivity.HasSubscribers)
+                                ScanActivity.Report(hive + "\\" + keyPath + "\\" + valueName);
+
+                            object rawValue = key.GetValue(valueName, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
+                            if (rawValue == null)
+                                continue;
+
+                            RegistryValueKind kind = key.GetValueKind(valueName);
+                            var regObj = new RegistryThreatObject(hive, keyPath, RegistryNodeType.Value, valueName, rawValue.ToString(), kind, false, null)
+                            {
+                                SectionName = MSData.KnownMaliciousRegistrySection
+                            };
+                            if (kind == RegistryValueKind.MultiString && rawValue is string[] arr)
+                                regObj.ValueDataArray = arr;
+                            results.Add(regObj);
+                        }
+                    }
+                }
+                catch (SecurityException se)
+                {
+                    AppConfig.GetInstance.LL.LogErrorMessage("_AccessDenied", se, $"{hive}\\{keyPath}");
+                }
+                catch (Exception) { }
+            }
         }
 
         /// <summary>

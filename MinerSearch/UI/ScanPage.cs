@@ -21,6 +21,7 @@ namespace MSearch.UI
         private bool _scanning;
         private bool _canStartSelective;
         private readonly Rectangle _depthBounds;
+        private Panel _hoveredCard;
 
         public ScanPage()
         {
@@ -58,6 +59,34 @@ namespace MSearch.UI
             OnModeCardClicked(ScanMode.Selective);
         }
 
+        private void CardHover_MouseEnter(object sender, EventArgs e)
+        {
+            Control source = sender as Control;
+            Panel card = source as Panel ?? (source != null ? source.Parent as Panel : null);
+            if (card == null || !card.Enabled || _hoveredCard == card)
+                return;
+
+            Panel previous = _hoveredCard;
+            _hoveredCard = card;
+            if (previous != null)
+                previous.Invalidate();
+            card.Invalidate();
+        }
+
+        private void CardHover_MouseLeave(object sender, EventArgs e)
+        {
+            Control source = sender as Control;
+            Panel card = source as Panel ?? (source != null ? source.Parent as Panel : null);
+            if (card == null || _hoveredCard != card)
+                return;
+
+            if (card.ClientRectangle.Contains(card.PointToClient(Cursor.Position)))
+                return;
+
+            _hoveredCard = null;
+            card.Invalidate();
+        }
+
         private void checkFolder_CheckedChanged(object sender, EventArgs e)
         {
             UpdateOptionDependencies();
@@ -76,6 +105,12 @@ namespace MSearch.UI
 
         private void buttonBrowse_Click(object sender, EventArgs e)
         {
+            if (_scanning || checkScanAllDrives.Checked)
+                return;
+
+            if (!checkFolder.Checked)
+                checkFolder.Checked = true;
+
             BrowseFolder();
         }
 
@@ -92,15 +127,37 @@ namespace MSearch.UI
             if (_scanning)
                 return;
 
+            bool selectAll = !AnyStageSelected();
             foreach (KeyValuePair<string, ToggleSwitch> pair in _stageToggles)
             {
-                if (checkScanAllDrives.Checked && pair.Key == "Signatures")
-                    continue;
-
-                pair.Value.Checked = false;
+                if (selectAll)
+                {
+                    if (pair.Value.Enabled)
+                        pair.Value.Checked = true;
+                }
+                else if (!(checkScanAllDrives.Checked && pair.Key == "Signatures"))
+                {
+                    pair.Value.Checked = false;
+                }
             }
 
             UpdateOptionDependencies();
+        }
+
+        private bool AnyStageSelected()
+        {
+            foreach (ToggleSwitch toggle in _stageToggles.Values)
+            {
+                if (toggle.Checked)
+                    return true;
+            }
+
+            return false;
+        }
+
+        private void UpdateClearSelectionButton()
+        {
+            buttonClearSelection.Text = L(AnyStageSelected() ? "_Selective_ClearAll" : "_Selective_SelectAll");
         }
 
         private void StageToggle_CheckedChanged(object sender, EventArgs e)
@@ -174,9 +231,18 @@ namespace MSearch.UI
             if (panel == null)
                 return;
 
-            using (Pen pen = new Pen(Theme.Border))
+            bool isModeCard = panel == cardQuick || panel == cardFull || panel == cardSelective;
+            bool hovered = isModeCard && panel.Enabled && panel == _hoveredCard;
+            int borderWidth = LogicalToDeviceUnits(1);
+
+            using (Pen pen = hovered
+                ? new Pen(Theme.Accent, Math.Max(2, LogicalToDeviceUnits(2)))
+                : new Pen(Theme.Border, Math.Max(1, borderWidth)))
             {
-                e.Graphics.DrawRectangle(pen, 0, 0, panel.Width - 1, panel.Height - 1);
+                int inset = hovered ? Math.Max(1, (int)Math.Ceiling(pen.Width / 2f)) : 0;
+                e.Graphics.DrawRectangle(pen, inset, inset,
+                    panel.Width - 1 - inset * 2, panel.Height - 1 - inset * 2);
+
                 if (panel == selectivePanel && Theme.IsDark)
                 {
                     Rectangle depth = Rectangle.Inflate(numericDepth.Bounds, 3, 3);
@@ -251,15 +317,28 @@ namespace MSearch.UI
 
             // Между карточками два отступа по 14 px: у последней карточки
             // правого отступа нет, остаток ширины отдаём ей.
-            int cardWidth = Math.Max(200, (width - 28) / 3);
+            int totalGap = LogicalToDeviceUnits(28);
+            int textInset = LogicalToDeviceUnits(36);
+            int cardWidth = Math.Max(LogicalToDeviceUnits(200), (width - totalGap) / 3);
             cardQuick.Width = cardWidth;
             cardFull.Width = cardWidth;
-            cardSelective.Width = cardWidth + Math.Max(0, width - 28 - cardWidth * 3);
-            labelQuickDesc.Width = cardWidth - 36;
-            labelFullDesc.Width = cardWidth - 36;
-            labelSelectiveDesc.Width = cardWidth - 36;
+            cardSelective.Width = cardWidth + Math.Max(0, width - totalGap - cardWidth * 3);
+            labelQuickDesc.Width = Math.Max(0, cardWidth - textInset);
+            labelFullDesc.Width = Math.Max(0, cardWidth - textInset);
+            labelSelectiveDesc.Width = Math.Max(0, cardWidth - textInset);
+
+            int sideInset = LogicalToDeviceUnits(18);
+            int panelContentWidth = Math.Max(0, width - sideInset * 2);
 
             selectivePanel.Width = width;
+            stagesTable.Width = panelContentWidth;
+            selectiveBottom.Width = panelContentWidth;
+            buttonClearSelection.Left = Math.Max(sideInset, width - sideInset - buttonClearSelection.Width);
+            buttonStartSelective.Left = Math.Max(0, selectiveBottom.ClientSize.Width - buttonStartSelective.Width);
+            buttonBrowse.Left = Math.Max(0,
+                buttonStartSelective.Left - LogicalToDeviceUnits(10) - buttonBrowse.Width);
+            selectiveBottom.PerformLayout();
+            stagesTable.PerformLayout();
             LayoutFolderRow();
         }
 
@@ -269,14 +348,20 @@ namespace MSearch.UI
         /// </summary>
         private void LayoutFolderRow()
         {
-            int left = checkFolder.Right + 12;
-            int right = buttonBrowse.Left - 10;
+            int left = checkFolder.Right + LogicalToDeviceUnits(12);
+            int right = buttonBrowse.Left - LogicalToDeviceUnits(10);
             if (right <= left)
                 return;
 
             int inset = Theme.IsDark ? 4 : 0;
             textFolder.Left = left + inset;
             textFolder.Width = Math.Max(1, right - left - 2 * inset);
+        }
+
+        protected override void OnDpiChangedAfterParent(EventArgs e)
+        {
+            base.OnDpiChangedAfterParent(e);
+            LayoutContent();
         }
 
         private void OnModeCardClicked(ScanMode mode)
@@ -286,10 +371,22 @@ namespace MSearch.UI
 
             if (mode == ScanMode.Selective)
             {
-                selectivePanel.Visible = !selectivePanel.Visible;
-                labelHint.Visible = !selectivePanel.Visible;
-                contentFlow.AutoScrollPosition = new Point(0, 0);
-                LayoutFolderRow();
+                bool showSelective = !selectivePanel.Visible;
+                contentFlow.SuspendLayout();
+                try
+                {
+                    // Сначала скрываем подсказку, потом показываем панель:
+                    // иначе на один layout-проход обе оказываются видимыми
+                    // и на короткое время появляется вертикальный скроллбар.
+                    labelHint.Visible = !showSelective;
+                    selectivePanel.Visible = showSelective;
+                    contentFlow.AutoScrollPosition = new Point(0, 0);
+                    LayoutContent();
+                }
+                finally
+                {
+                    contentFlow.ResumeLayout(true);
+                }
                 return;
             }
 
@@ -386,31 +483,25 @@ namespace MSearch.UI
 
         private void UpdateStartSelectiveState()
         {
-            bool anyStage = false;
-            foreach (ToggleSwitch toggle in _stageToggles.Values)
-            {
-                if (!toggle.Checked)
-                    continue;
-
-                anyStage = true;
-                break;
-            }
+            bool anyStage = AnyStageSelected();
+            UpdateClearSelectionButton();
 
             bool enabled = anyStage && !_scanning;
             _canStartSelective = enabled;
 
             // Enabled = false рисует текст собственным цветом WinForms (ForeColor
             // игнорируется), поэтому блокируем логически и задаём цвета сами.
-            buttonStartSelective.BackColor = enabled ? Theme.Accent : Theme.DisabledBackground;
+            buttonStartSelective.BackColor = enabled ? Theme.Accent : Theme.DisabledSurface;
             buttonStartSelective.ForeColor = enabled ? Color.White : Theme.DisabledText;
-            buttonStartSelective.FlatAppearance.MouseOverBackColor = enabled ? Color.Empty : Theme.DisabledBackground;
+            buttonStartSelective.FlatAppearance.MouseOverBackColor = enabled ? Color.Empty : Theme.DisabledSurface;
         }
 
         private void UpdateFolderControls()
         {
-            bool enabled = checkFolder.Checked && !checkScanAllDrives.Checked;
+            bool folderAllowed = !checkScanAllDrives.Checked;
+            bool enabled = checkFolder.Checked && folderAllowed;
             textFolder.Enabled = enabled;
-            buttonBrowse.Enabled = enabled;
+            buttonBrowse.Enabled = !_scanning && folderAllowed;
             UpdateFolderColors();
             if (!enabled)
                 textFolder.Text = string.Empty;
@@ -426,6 +517,8 @@ namespace MSearch.UI
 
                 if (dialog.ShowDialog(this) == DialogResult.OK)
                     textFolder.Text = dialog.SelectedPath;
+                else if (string.IsNullOrEmpty(textFolder.Text))
+                    checkFolder.Checked = false;
             }
         }
 
@@ -438,6 +531,7 @@ namespace MSearch.UI
             cardSelective.Enabled = !scanning;
             buttonClearSelection.Enabled = !scanning;
             buttonStop.Enabled = scanning;
+            buttonStop.Visible = scanning;
 
             numericDepth.Enabled = !scanning;
             checkScanOnly.Enabled = !scanning;
@@ -448,6 +542,13 @@ namespace MSearch.UI
 
             if (scanning)
             {
+                if (_hoveredCard != null)
+                {
+                    Panel hovered = _hoveredCard;
+                    _hoveredCard = null;
+                    hovered.Invalidate();
+                }
+
                 selectivePanel.Visible = false;
                 labelHint.Visible = false;
                 labelStage.Text = L("_ScanInProgress");
@@ -616,7 +717,7 @@ namespace MSearch.UI
             labelSelectiveHeader.Text = L("_ScanSelective_Title");
             labelHint.Text = L("_ScanHint");
             buttonStartSelective.Text = L("_ScanStart");
-            buttonClearSelection.Text = L("_Selective_ClearAll");
+            UpdateClearSelectionButton();
             checkFolder.Text = L("_Selective_Folder");
             buttonBrowse.Text = L("_Selective_Browse");
             labelDepth.Text = L("_Selective_Depth");

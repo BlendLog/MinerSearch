@@ -274,6 +274,12 @@
     <Content Include="MinerSearch.ico" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="Resources\Icons\*.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="UI\AboutPage.resx">
+      <DependentUpon>AboutPage.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="UI\FormMain.resx">
       <DependentUpon>FormMain.cs</DependentUpon>
     </EmbeddedResource>
@@ -291,6 +297,9 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
       <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UI\QuarantinePage.resx">
+      <DependentUpon>QuarantinePage.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="UI\ResultsPage.resx">
       <DependentUpon>ResultsPage.cs</DependentUpon>

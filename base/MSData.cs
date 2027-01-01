@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace DBase
 {
@@ -60,6 +61,10 @@ namespace DBase
         public const string WsclInTemp = "WsclInTemp";
         public const string RandomServiceName = "RandomServiceName";
         public const string RandomProgramDataPath = "RandomProgramDataPath";
+        public const string FakeWindowsServiceDir = "FakeWindowsServiceDir";
+        public const string ConnectedDevicesServicePath = "ConnectedDevicesServicePath";
+        public const string SystemProfileTwServicePath = "SystemProfileTwServicePath";
+        public const string AppDataServicePath = "AppDataServicePath";
         public const string SddlDenyAce = "SddlDenyAce";
         public const string WinCaches = "WinCaches";
         public const string HtaPath = "HtaPath";
@@ -153,6 +158,7 @@ namespace DBase
 			new HashedString("8202ec5cbdc1e645fab61b419c328300",11), //adguard.com
 			new HashedString("daa0a654ae3dd4043c4aab6205a613dc",10), //ahnlab.com
 			new HashedString("be56cb5de3fd03b65b161145349ae105",13), //AlpineFile.ru
+			new HashedString("7c20bd8820739881f41f19051355edcf",15), //anti-miners.dev
 			new HashedString("d96d3881c78c18b33f00d3e366db2714",11), //antiscan.me
 			new HashedString("088b09b98efc9213de102758d1c8acea",9), //antiy.net
 			new HashedString("5ca9e4a942e008184f0656dc403485b7",7), //any.run
@@ -412,6 +418,21 @@ namespace DBase
                 "0e5aae11-a475-4c5b-ab00-c66de400274e",
                 "00bb2763-6a77-11d0-a535-00c04fd7d062",
                 "289af617-1cc3-42a6-926c-e6a863f0e3ba",
+                "5102d15a-1b90-4ece-9290-e1d8f2f416f4",
+                "3fe7a7fa-d9f0-4c10-9cb1-606256c20081",
+                "7c9790e7-4c13-40a7-b1f9-c197012d1899",
+            };
+
+        public const string KnownMaliciousRegistrySection = "Known malicious registry";
+
+        // Hand-maintained: Hive|KeyPath|ValueName (empty ValueName means the whole key).
+        public List<string> knownMaliciousRegistry = new List<string>()
+            {
+                Bfs.Create("NNg+fz5iXfjN+sBJHvNW4nPqhWk5y4LojkP76gP0nJ7O16j/sI8HvFe3yDjehxCb", "TFfABkMMWp0yMmim1gERfZhYMrWrvIO4nOx5vtw4avY=", "q/TzZbKczWy60s0TxxGYFQ=="), //HKEY_LOCAL_MACHINE|SOFTWARE\System|Config
+                Bfs.Create("peG9RDyKqUTVIC3tZ4Y9d9QeRn1qiKQkq1HCN1Oi5m96nM/bj91ADe4cgbuFW7uDn/ytV/6u0oSTZn8oo3uOJw==", "27QMPwoTNNt4ThLJt9WPiHAqL6l3oBYOeWNHLYXAidU=", "gP5RoAy50OBBt23fDmm9+w=="), //HKEY_LOCAL_MACHINE|SOFTWARE\WOW6432Node\System|Config
+                Bfs.Create("hd6hRLUdzTu2CByFS60U51kjBH4BMaCsVaxft/l0Aq4+tVDAk5PSwHkTM4NDXeqc", "KNtLcnZ7mKQPxf+dups1dMrkKRkn2eCrwJsRwn4IEaE=", "oNShpedUKvSCLWaZaRc0ww=="), //HKEY_CURRENT_USER|Environment|UserCache
+                Bfs.Create("A2c63+VTbae6yw8acfyM5tfuZrVb/CHT/OsTvyQgMrIBcLFRjZyCpfcP60oMQHyx6xLP2JyuR7b1GNGYa3oSyUkuJdtZ8mCic3R34/tI71ILf2Ux4UsxvaX1DXtdtmDj", "sgFGHquRKYdRzOmzXqz2wPRZKUwyo+p8KD7JF0IOQxo=", "8/T6+jUSYR+PLG0jJrvnXA=="), //HKEY_CURRENT_USER|Software\Classes\CLSID\{A1B2C3D4-E5F6-7890-1234-567890ABCDEF}|
+                Bfs.Create("BmCuHYUCLlpaurJ45NwKxKnXXG16ZS2zWbnZSv4B6C7w8iccp2MM4ThkBPcUfq+erUMV9jTme5ZT1fVoDbEYafA25eMzwtNAwCFwrpXBgSs86thI6YQwRxj9tJWnkZp1", "x2fVl50yZVc4lIRinC0ow9lhenCqAVnbTS5/OX6ZkIY=", "umHDXs+xJCMiGB7fiCIFOw=="), //HKEY_LOCAL_MACHINE|SOFTWARE\Classes\CLSID\{A1B2C3D4-E5F6-7890-1234-567890ABCDEF}|
             };
 
 	public List<string> DisallowRunIgnoreList = new List<string>() {
@@ -545,6 +566,8 @@ namespace DBase
 		@"\\?\" + Drive.Letter + Bfs.Create("sywShLEvd47l1V50+w0PDhN6YEXR43BUPjE+2S1qwK4=", "lkOGpVbrxkmnZ6HhWsbQSyC+Xa4dBfzf2onxFxapKlc=", "KFMNmJplU2TX0+dfWpIsgw=="), //:\Users\Public\script.vbs
 		@"\\?\" + Drive.Letter + Bfs.Create("l1IRdumaC3qT134E+houQdwMmAqh7se62IN1yTjRrPh+zgGiHJzCJ9qz4po1iN0VFopm8XLRQ39H/zDXvVhfHdxsm39KkDKBFC3lsJHKh6WZQZ6NdNI9JaXYqe8c59V+", "6V9ZPktPDR5CGo8UgSO/JpbjMSq3mgUbUrvPJi4DB84=", "YZk0UGrBdATfFXrn1sOmow=="), //:\ProgramData\WindowsService.{D20EA4E1-3957-11D2-A40B-0C5020524153}\UserOOBEBroker.exe
 		@"\\?\" + Drive.Letter + Bfs.Create("EUogGugYQiPGLuL5D+7ZDvGPqHxlCBl6K4yhKrbpT2c1AMBjjFht0blb208BIFxo/4UFni+nE+brlYtKYc99vOpJcnmZNTYPYUNl/wk3bUsdYUtqGrN+U/vcy+CjmlvY", "AmqBuoJPZqygBRCYfEQ6URPGRMtkzzL2lYzZnTqHISE=", "RTL8+5ax6WHokv8gEZkgXQ=="), //:\ProgramData\Microsoft\wbem.{208D2C60-3AEA-1069-A2D7-08002B30309D}\WmiPrvSE.exe
+		@"\\?\" + Drive.Letter + Bfs.Create("VJzHdJepj5npJ7a+75/ae9MyiY85Rb+BKta+M/sWC1KwVOkAUbY8d6LqPLkSCfvd", "Q8H6AJA2ixqo2KV5uVS3dRGDfiUgtECczyEYfQ9JYJc=", "/X12K7bxzoHcxtjzQN5uaw=="), //:\Windows\Media\Windows Media Listner.exe
+		@"\\?\" + Drive.Letter + Bfs.Create("rOQpvu8OLRXXheLLZ4Zi+cYzxhzarNu8v+8i4m6HT23LaWxCHsUrvZP5X5eAC1Zf", "QeMAAAklq6em+J11b2QJI4/VJo0nJWI8FcPAzxw41oc=", "PtUbjJ46aleSn89st3JLMw=="), //:\Windows\SysWOW64\SystemHostDiagnostics.exe
 		};
 
 
@@ -933,8 +956,12 @@ namespace DBase
 		[MSKeys.EncodedCommand] = @"(?<![a-z0-9])-(e|ec|enc(odedcommand)?)(?![a-z0-9])",
 		[MSKeys.TempDirSegment] = @"(^|\\)temp(\\|$)",
 		[MSKeys.WsclInTemp] = @"\\temp\\\{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\}\\wscl\.exe",
-		[MSKeys.RandomServiceName] = @"^[a-zA-Z]{8}$",
-		[MSKeys.RandomProgramDataPath] = @"^(\\\\\?\\)?[a-fA-F]:\\ProgramData\\[a-zA-Z]{12}\\[a-zA-Z]{12}\.exe$",
+		[MSKeys.RandomServiceName] = @"^[a-zA-Z0-9]{8}$",
+		[MSKeys.RandomProgramDataPath] = @"^(\\\\\?\\)?[a-fA-F]:\\ProgramData\\[a-zA-Z0-9]{12}\\[a-zA-Z0-9]{12}\.exe$",
+		[MSKeys.FakeWindowsServiceDir] = @"(?i)(?:\\programdata\\microsoft\\windows\\[0-9a-f]{8}\\|\\appdata\\(?:local|roaming|locallow)\\microsoft\\windows\\[0-9a-f]{8}\\)",
+		[MSKeys.ConnectedDevicesServicePath] = @"(?i)\\appdata\\local\\connecteddevicesplatform\\",
+		[MSKeys.SystemProfileTwServicePath] = @"(?i)\\windows\\system32\\config\\systemprofile\\appdata\\local\\tw-[0-9a-f-]+\.tmp\\",
+		[MSKeys.AppDataServicePath] = @"(?i)^(?:\\\\\?\\)?[a-z]:\\(?:users\\[^\\]+\\appdata|windows\\system32\\config\\systemprofile\\appdata)\\(?:local|roaming|locallow)\\",
 		[MSKeys.SddlDenyAce] = @"\(D;;[^()]*;;;(IU|SU|BA|WD)\)",
 		[MSKeys.WinCaches] = @"\\windows\\caches\\",
 		[MSKeys.HtaPath] = @"[A-Za-z]:\\[^""']+\.hta",
@@ -1050,6 +1077,23 @@ namespace DBase
         public List<string> suspiciousUserDirs = new List<string>();
 
         public List<string> exeForbiddenDirs = new List<string>();
+
+        public string[] ScriptExtensions = new string[] {
+		Bfs.Create("yCWUBl6Bw0tGYuGPlilSWQ==", "1Qti6b90IckxIwesDv1OCklBHhqlyLnpjZMcZ/ib7EE=", "Er7ytdOXNG4wxzonVkQJNA=="), //.ps1
+		Bfs.Create("mLNQBWVxXEkAmvp8tOVzQA==", "K8naFmSnRXL565lEVz/0BHVdhPZ0f6PHu59dgMPiTS4=", "9GciP3lLAJeuXuNmf8X1Bg=="), //.psm1
+		Bfs.Create("3T98LvDu4+Bufr8e2JytTw==", "PiQvB9Ti937w/Cg+oEenkh3Q2Vb+Z6RakDLWN7G45W4=", "ZAl7pG/tzAXFxR0othmtcA=="), //.psd1
+		Bfs.Create("G9YnvLe8MfWL/FJCK2lAEg==", "heoC6MX8t/PVt2uQBQr+qfEzqq9Y4eLbGokbvRRhoWQ=", "nmhV/zya42Jnzoi1Kk6D7w=="), //.vbs
+		Bfs.Create("ynrFgWf1D430vJifmGgSMw==", "N0+uP/TTHMNJv7hFswUHAw1ahr7k9xGc8kF6UZ9ZW/o=", "I3vL1yj29t6Crnpijriq5g=="), //.vbe
+		Bfs.Create("/KRZiD2ZqtYwaLlpntK7ww==", "h8NX2+c+qEwG4LmoZQ9hVfgrBMZqqkGbccdIJPkyid4=", "8jTh6eonkSakNGS7Ygm2IA=="), //.js
+		Bfs.Create("el0dPRx+Okhy+C5y3uOydQ==", "5OSYmHZBsiFIYGKpueWmdbgdu4GHl8PrKm7KbTpoJLY=", "j2L2+wvuq/Q+Ug6cHND5QQ=="), //.jse
+		Bfs.Create("0/dbHlsrZJdCYZ7utXYIQA==", "+4EreMPVoRkyJrYcAQbHMbqociHvleFCoZHsYvYtwPk=", "0aquCLr3NR6brGLTvasuMA=="), //.wsf
+		Bfs.Create("NrYO38r7u1eev9uITQgnIw==", "z+p5LjVh9TRsvI8BFDpZxvdj7vSoo/MRJG+KvuQqGjU=", "5ZJE5ADVXIbiGON++jeo2A=="), //.wsh
+		Bfs.Create("DywLWROO2icI9gG9VIg+LA==", "UUI3/YGs8LnppobtQ4WA28vYdmkueDSSlCg6+mSQC8s=", "fP2thR4iogwi0vus4bK2MQ=="), //.hta
+		};
+
+        public Regex VendorDirectoryRegex = new Regex(@"^EzzVPN[A-Za-z0-9_-]*$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        public Regex UnsignedVendorExeRegex = new Regex(@"^[a-z0-9]+(?:-[a-z0-9]+)+-[0-9a-f]{2}\.exe$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
 
 	public Dictionary<string, string> conhostPatterns = new Dictionary<string, string>() {
@@ -1259,6 +1303,20 @@ namespace DBase
 		"f5c751cf68e0c05e0cbdbe917a54ac012b20469f7e9880dcc7852c6a61869456",
 		"450e10fb0bd4f39477752eac6088984d216757b7151981b382be9aed33995bf2",
 		"05fe8218894460471e61ad62e18624497156ccac6dbcaf693b563310468b09a6",
+		"ee34cb8bf5be95e1841a14111d55170beeec8c19b6396763a474cc96e5889d9f",
+		"0d51f00d6c0376cd12893620e0a15e687263048cfe20e953f6bb4b7d6cdc3f50",
+		"996358c80674b1310b3c42bb45254afc7ff90f12176fe76ef3c930d6d3c647fe",
+		"78f6ffb4b504e6c138176181f21ee4d775976dda9cbee46219459061645b023c",
+		"fe60cefd1294825d36144ec29de9b687d6f7154f7e63a7a139ec0cdcd751a890",
+		"782c7c6aa7a4a772c5e7392ea6d849bbcd159c30df30918941c0be058226d765",
+		"cab12e6d27be421bd5a3cb04066ea50303a3210332ecc4b5c03b5f19735fc857",
+		"7e635aa2e7350fca0c954e697f1480a6204920aefbcf06b90ffa02398da82822",
+		"d615af8e012426c8847c750a0838159d6c41385d2e50388cea28a97999b81614",
+		"c9996a265b0c461843dece336314aedd38d3f0644a8aa4d3f20d3496ad17956b",
+		"da6846cc64299bfc8056a791394a0be1f077e72429c78980ff035dd2f78abf4e",
+		"c8bf101bab6d5400f892ee92f2e788a7096192a417707c4fa91f54ee2c29d394",
+		"a4ff09302976cb204bc9e358ed470bdd54bcda17e49617fcccd2820d4c94d631",
+		"eece10ca064d4a6c4acb6f8ae98c886b19485b15d5ec5104f2a3fc3561c361bf",
 		};
 
 	public string[] MasqueradeBinaryNames = new string[] {
@@ -1608,6 +1666,7 @@ namespace DBase
             AddObfPath(exeForbiddenDirs, new StringBuilder("Lo").Append("ca").Append("lA").Append("pp").Append("Da").Append("ta").ToString(), false, "Mic?r?o?soft".Replace("?", ""), "Windo?ws".Replace("?", ""), "INetCook?ies".Replace("?", ""));
             AddObfPath(exeForbiddenDirs, "AppData", false, "Mi?cros?oft".Replace("?", ""), "Wi?ndo?ws".Replace("?", ""), "Cache?s".Replace("?", ""));
             AddObfPath(exeForbiddenDirs, "ProgramData", false, "Micros?oft".Replace("?", ""), "Win?d?ows".Replace("?", ""), "Ca?che?s".Replace("?", ""));
+            AddObfPath(exeForbiddenDirs, "windir", false, "Media".Replace("?", ""));
 
             AddObfPath(aclResetForbiddenDirs, "windir", false, "Sy?stem3?2".Replace("?", ""));
             AddObfPath(aclResetForbiddenDirs, "windir", false, "SysW?OW6?4".Replace("?", ""));

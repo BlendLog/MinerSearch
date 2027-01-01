@@ -77,19 +77,21 @@ namespace MSearch.UI
         public static readonly Color SidebarActive = Color.FromArgb(45, 108, 223);
         public static readonly Color SidebarHover = Color.FromArgb(38, 46, 61);
         public static readonly Color SidebarText = Color.FromArgb(198, 204, 214);
+        public static readonly Color DisabledSidebarText = Color.FromArgb(124, 134, 150);
 
         public static Color Card => Surface.Current;
         public static Color Border => Line.Current;
         public static Color DialogBorder => IsDark ? Border : Color.FromArgb(160, 167, 178);
         public static Color Text => PrimaryText.Current;
         public static Color Muted => Hint.Current;
+        public static Color DisabledSurface => Line.Current;
+        public static Color DisabledBackground => DisabledSurface;
+        public static Color DisabledText => Hint.Current;
         public static readonly Color Accent = Color.FromArgb(45, 108, 223);
         public static readonly Color AccentHover = Color.FromArgb(36, 92, 194);
         public static Color Success => Positive.Current;
         public static Color Warning => Caution.Current;
         public static Color Danger => Error.Current;
-        public static Color DisabledBackground => IsDark ? Color.FromArgb(53, 63, 81) : Color.Gray;
-        public static Color DisabledText => IsDark ? Muted : Color.DarkGray;
         public static Color Track => IsDark ? Color.FromArgb(51, 62, 80) : Color.FromArgb(230, 234, 240);
 
         private static readonly ColorPair[] Backgrounds = {
@@ -189,78 +191,7 @@ namespace MSearch.UI
             control.Invalidate();
         }
 
-        public static readonly Font H1 = new Font("Segoe UI", 18F, FontStyle.Bold);
-        public static readonly Font H2 = new Font("Segoe UI", 13F, FontStyle.Bold);
         public static readonly Font Body = new Font("Segoe UI", 10F);
         public static readonly Font BodyBold = new Font("Segoe UI", 10F, FontStyle.Bold);
-        public static readonly Font Small = new Font("Segoe UI", 9F);
-        public static readonly Font Metric = new Font("Segoe UI", 20F, FontStyle.Bold);
-
-        public static Label Label(string text, Font font, Color color)
-        {
-            return new Label
-            {
-                Text = text,
-                Font = font,
-                ForeColor = color,
-                AutoSize = true,
-                BackColor = Color.Transparent
-            };
-        }
-
-        public static RoundButton PrimaryButton(string text)
-        {
-            RoundButton button = new RoundButton
-            {
-                Text = text,
-                Font = BodyBold,
-                ForeColor = Color.White,
-                BackColor = Accent,
-                Height = 38,
-                Width = 160,
-                Cursor = Cursors.Hand,
-                CornerRadius = 6
-            };
-            return button;
-        }
-
-        public static RoundButton SecondaryButton(string text)
-        {
-            RoundButton button = new RoundButton
-            {
-                Text = text,
-                Font = Body,
-                ForeColor = Text,
-                BackColor = Card,
-                Height = 38,
-                Width = 160,
-                Cursor = Cursors.Hand,
-                CornerRadius = 6,
-                FlatStyle = FlatStyle.Flat
-            };
-            button.FlatAppearance.BorderSize = 1;
-            button.FlatAppearance.BorderColor = Border;
-            return button;
-        }
-
-        /// <summary>
-        /// White card with a one-pixel border.
-        /// </summary>
-        public static Panel CardPanel()
-        {
-            Panel panel = new Panel
-            {
-                BackColor = Card,
-                Padding = new Padding(18)
-            };
-            panel.Paint += delegate (object sender, PaintEventArgs e)
-            {
-                using (Pen pen = new Pen(Border))
-                {
-                    e.Graphics.DrawRectangle(pen, 0, 0, panel.Width - 1, panel.Height - 1);
-                }
-            };
-            return panel;
-        }
     }
 }

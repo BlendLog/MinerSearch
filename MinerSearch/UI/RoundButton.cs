@@ -63,12 +63,19 @@ namespace MSearch.UI
         {
             FlatAppearance.BorderColor = BackColor == Color.Transparent ? Color.White : BackColor;
 
-            var hRgn = CreateRoundRectRgn(0, 0, Width, Height, CornerRadius, CornerRadius);
+            int radius = LogicalToDeviceUnits(CornerRadius);
+            var hRgn = CreateRoundRectRgn(0, 0, Width, Height, radius, radius);
             if (hRgn != IntPtr.Zero)
             {
                 Region = Region.FromHrgn(hRgn);
                 DeleteObject(hRgn);
             }
+        }
+
+        protected override void OnDpiChangedAfterParent(EventArgs e)
+        {
+            base.OnDpiChangedAfterParent(e);
+            UpdateRegion();
         }
     }
 

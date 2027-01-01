@@ -1,5 +1,6 @@
 using MSearch.Core;
 using MSearch.Core.ThreatDecisions;
+using MSearch.Properties;
 using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
@@ -44,7 +45,10 @@ namespace MSearch.UI
         private readonly Font _closeButtonFontRegular;
 
         private readonly Dictionary<string, Button> _navButtons = new Dictionary<string, Button>();
+        private readonly Dictionary<string, Image> _scaledNavIcons = new Dictionary<string, Image>();
         private string _activePageKey;
+        private bool _navigationEnabled = true;
+        private int _scaledNavIconDpi;
 
         private bool _scanning;
         private bool _environmentPrepared;
@@ -99,6 +103,7 @@ namespace MSearch.UI
             _navButtons["settings"] = buttonNavSettings;
             _navButtons["about"] = buttonNavAbout;
 
+            InitializeNavigation();
             WirePageEvents();
             ShowPage(LaunchOptions.GetInstance.QuarantineMode ? "quarantine" : "scan");
             ApplyLanguage();
@@ -127,27 +132,25 @@ namespace MSearch.UI
         /// </summary>
         private void ApplyAdaptiveWindowSize()
         {
-            Screen screen = Screen.FromPoint(Cursor.Position);
-            if (screen == null)
-                screen = Screen.PrimaryScreen;
-
+            Screen screen = Screen.FromPoint(Cursor.Position) ?? Screen.PrimaryScreen;
             Rectangle work = screen.WorkingArea;
             float scale = GetMonitorScale(screen);
 
-            int logicalWidth = Math.Max(1, (int)Math.Round(work.Width / scale));
-            int logicalHeight = Math.Max(1, (int)Math.Round(work.Height / scale));
+            int margin = (int)Math.Round(80 * scale);
+            int minWidth = Math.Max(MinimumSize.Width, (int)Math.Round(980 * scale));
+            int minHeight = Math.Max(MinimumSize.Height, (int)Math.Round(640 * scale));
+            int maxWidth = (int)Math.Round(1400 * scale);
+            int maxHeight = (int)Math.Round(900 * scale);
 
-            int width = Math.Max(MinimumSize.Width, Math.Min(1400, logicalWidth - 80));
-            int height = Math.Max(MinimumSize.Height, Math.Min(900, logicalHeight - 80));
+            int width = Math.Max(minWidth, Math.Min(maxWidth, work.Width - margin));
+            int height = Math.Max(minHeight, Math.Min(maxHeight, work.Height - margin));
 
             ClientSize = new Size(width, height);
 
             StartPosition = FormStartPosition.Manual;
-            int logicalLeft = (int)Math.Round(work.Left / scale);
-            int logicalTop = (int)Math.Round(work.Top / scale);
             Location = new Point(
-                logicalLeft + Math.Max(0, (logicalWidth - width) / 2),
-                logicalTop + Math.Max(0, (logicalHeight - height) / 2));
+                work.Left + Math.Max(0, (work.Width - width) / 2),
+                work.Top + Math.Max(0, (work.Height - height) / 2));
         }
 
         private static float GetMonitorScale(Screen screen)
@@ -298,32 +301,100 @@ namespace MSearch.UI
             if (key == "quarantine" && IsHandleCreated)
                 RefreshQuarantine();
 
-            foreach (KeyValuePair<string, Button> pair in _navButtons)
+            foreach (string navKey in _navButtons.Keys)
+                UpdateNavigationButton(navKey, _navigationEnabled);
+        }
+
+        private void InitializeNavigation()
+        {
+            foreach (Button button in _navButtons.Values)
             {
-                bool active = pair.Key == key;
-                pair.Value.BackColor = active ? Theme.SidebarActive : Theme.Sidebar;
-                pair.Value.ForeColor = active ? Color.White : Theme.SidebarText;
-                pair.Value.FlatAppearance.MouseOverBackColor = active ? Theme.SidebarActive : Theme.SidebarHover;
+                button.TextImageRelation = TextImageRelation.ImageBeforeText;
+                button.ImageAlign = ContentAlignment.MiddleLeft;
+                button.TextAlign = ContentAlignment.MiddleLeft;
             }
+        }
+
+        private void UpdateNavigationButton(string key, bool enabled)
+        {
+            Button button;
+            if (!_navButtons.TryGetValue(key, out button))
+                return;
+
+            bool active = key == _activePageKey;
+            button.BackColor = active ? Theme.SidebarActive : Theme.Sidebar;
+            button.ForeColor = enabled
+                ? (active ? Color.White : Theme.SidebarText)
+                : Theme.DisabledSidebarText;
+            button.FlatAppearance.MouseOverBackColor = enabled
+                ? (active ? Theme.SidebarActive : Theme.SidebarHover)
+                : Theme.Sidebar;
+            button.Image = enabled ? GetNavigationIcon(key, active) : null;
+        }
+
+        private static Image GetNavigationIconSource(string key, bool active)
+        {
+            switch (key)
+            {
+                case "scan": return active ? Resources.IconScanActive : Resources.IconScan;
+                case "results": return active ? Resources.IconResultsActive : Resources.IconResults;
+                case "quarantine": return active ? Resources.IconQuarantineActive : Resources.IconQuarantine;
+                case "settings": return active ? Resources.IconSettingsActive : Resources.IconSettings;
+                case "about": return active ? Resources.IconAboutActive : Resources.IconAbout;
+                default: return null;
+            }
+        }
+
+        private Image GetNavigationIcon(string key, bool active)
+        {
+            Image source = GetNavigationIconSource(key, active);
+            if (source == null)
+                return null;
+
+            int dpi = DeviceDpi;
+            if (dpi == 96)
+                return source;
+
+            if (_scaledNavIconDpi != dpi)
+            {
+                ClearNavIconCache();
+                _scaledNavIconDpi = dpi;
+            }
+
+            string cacheKey = key + (active ? "_active" : "_normal");
+            Image scaled;
+            if (!_scaledNavIcons.TryGetValue(cacheKey, out scaled))
+            {
+                int size = LogicalToDeviceUnits(20);
+                scaled = new Bitmap(source, new Size(size, size));
+                _scaledNavIcons[cacheKey] = scaled;
+            }
+
+            return scaled;
+        }
+
+        private void ClearNavIconCache()
+        {
+            foreach (Image image in _scaledNavIcons.Values)
+                image.Dispose();
+            _scaledNavIcons.Clear();
+        }
+
+        protected override void OnDpiChanged(DpiChangedEventArgs e)
+        {
+            base.OnDpiChanged(e);
+            ClearNavIconCache();
+            _scaledNavIconDpi = DeviceDpi;
+            foreach (string navKey in _navButtons.Keys)
+                UpdateNavigationButton(navKey, _navigationEnabled);
         }
 
         private void SetNavigationEnabled(bool enabled)
         {
-            foreach (KeyValuePair<string, Button> pair in _navButtons)
-            {
-                bool active = pair.Key == _activePageKey;
+            _navigationEnabled = enabled;
 
-                // Enabled = false заставляет WinForms рисовать текст своим цветом
-                // (ForeColor игнорируется), поэтому недоступность вкладок визуальная:
-                // переход всё равно отсекает ShowPage при _reviewActive.
-                pair.Value.ForeColor = enabled
-                    ? (active ? Color.White : Theme.SidebarText)
-                    : Color.FromArgb(126, 139, 158);
-
-                pair.Value.FlatAppearance.MouseOverBackColor = enabled
-                    ? (active ? Theme.SidebarActive : Theme.SidebarHover)
-                    : Theme.Sidebar;
-            }
+            foreach (string navKey in _navButtons.Keys)
+                UpdateNavigationButton(navKey, enabled);
 
             buttonDonateSidebar.Enabled = enabled;
         }
@@ -333,7 +404,7 @@ namespace MSearch.UI
             // Enabled = false тоже рисует текст своим цветом, поэтому блокируем
             // логически: закрытие отменяет OnFormClosing при _reviewActive.
             buttonClose.Font = enabled ? _closeButtonFont : _closeButtonFontRegular;
-            buttonClose.ForeColor = enabled ? (Theme.IsDark ? Theme.Text : Theme.Sidebar) : Color.Silver;
+            buttonClose.ForeColor = enabled ? (Theme.IsDark ? Theme.Text : Theme.Sidebar) : Theme.DisabledText;
             // Сброс hover-подсветки: у недоступной кнопки она не нужна.
             buttonClose.BackColor = Theme.Background;
         }
@@ -730,11 +801,12 @@ namespace MSearch.UI
                     int screenX = (short)(m.LParam.ToInt32() & 0xFFFF);
                     int screenY = (short)((m.LParam.ToInt32() >> 16) & 0xFFFF);
                     Point point = PointToClient(new Point(screenX, screenY));
+                    int resizeBorder = LogicalToDeviceUnits(ResizeBorder);
 
-                    bool left = point.X <= ResizeBorder;
-                    bool right = point.X >= ClientSize.Width - ResizeBorder;
-                    bool top = point.Y <= ResizeBorder;
-                    bool bottom = point.Y >= ClientSize.Height - ResizeBorder;
+                    bool left = point.X <= resizeBorder;
+                    bool right = point.X >= ClientSize.Width - resizeBorder;
+                    bool top = point.Y <= resizeBorder;
+                    bool bottom = point.Y >= ClientSize.Height - resizeBorder;
 
                     if (left && top) m.Result = (IntPtr)HTTOPLEFT;
                     else if (right && top) m.Result = (IntPtr)HTTOPRIGHT;

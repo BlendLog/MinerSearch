@@ -353,11 +353,12 @@ namespace MSearch.Core.ThreatAnalyzers
                     }
                     else if (result.IsAccessDenied)
                     {
-                        // Файл с deny-ACL не удалось прочитать даже с обходом DACL —
-                        // показываем пользователю в review вместо молчаливого пропуска
-                        var decision = new ThreatDecision(fileThreat, riskLevel: 1, ScanObjectType.Suspicious);
-                        decision.ActionType = ScanActionType.Skipped;
-                        decisionsByIndex[i] = decision;
+                        if (!FileSystemManager.IsProtectedStoreFile(fileThreat.FilePath))
+                        {
+                            var decision = new ThreatDecision(fileThreat, riskLevel: 1, ScanObjectType.Suspicious);
+                            decision.ActionType = ScanActionType.Skipped;
+                            decisionsByIndex[i] = decision;
+                        }
                     }
 
                     ThreatDecision detected = decisionsByIndex[i];

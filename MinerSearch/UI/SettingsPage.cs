@@ -39,6 +39,12 @@ namespace MSearch.UI
             PositionControl(panelEulaControl, buttonEula);
         }
 
+        protected override void OnDpiChangedAfterParent(EventArgs e)
+        {
+            base.OnDpiChangedAfterParent(e);
+            PositionControls();
+        }
+
         private static void PositionControl(Panel panel, Control control)
         {
             if (panel == null || control == null)

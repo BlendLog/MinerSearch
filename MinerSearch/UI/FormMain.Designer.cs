@@ -198,7 +198,7 @@ namespace MSearch.UI
             this.buttonNavAbout.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(198)))), ((int)(((byte)(204)))), ((int)(((byte)(214)))));
             this.buttonNavAbout.Location = new System.Drawing.Point(0, 234);
             this.buttonNavAbout.Name = "buttonNavAbout";
-            this.buttonNavAbout.Padding = new System.Windows.Forms.Padding(24, 0, 0, 0);
+            this.buttonNavAbout.Padding = new System.Windows.Forms.Padding(20, 0, 0, 0);
             this.buttonNavAbout.Size = new System.Drawing.Size(210, 44);
             this.buttonNavAbout.TabIndex = 4;
             this.buttonNavAbout.TabStop = false;
@@ -220,7 +220,7 @@ namespace MSearch.UI
             this.buttonNavSettings.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(198)))), ((int)(((byte)(204)))), ((int)(((byte)(214)))));
             this.buttonNavSettings.Location = new System.Drawing.Point(0, 190);
             this.buttonNavSettings.Name = "buttonNavSettings";
-            this.buttonNavSettings.Padding = new System.Windows.Forms.Padding(24, 0, 0, 0);
+            this.buttonNavSettings.Padding = new System.Windows.Forms.Padding(20, 0, 0, 0);
             this.buttonNavSettings.Size = new System.Drawing.Size(210, 44);
             this.buttonNavSettings.TabIndex = 3;
             this.buttonNavSettings.TabStop = false;
@@ -242,7 +242,7 @@ namespace MSearch.UI
             this.buttonNavQuarantine.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(198)))), ((int)(((byte)(204)))), ((int)(((byte)(214)))));
             this.buttonNavQuarantine.Location = new System.Drawing.Point(0, 146);
             this.buttonNavQuarantine.Name = "buttonNavQuarantine";
-            this.buttonNavQuarantine.Padding = new System.Windows.Forms.Padding(24, 0, 0, 0);
+            this.buttonNavQuarantine.Padding = new System.Windows.Forms.Padding(20, 0, 0, 0);
             this.buttonNavQuarantine.Size = new System.Drawing.Size(210, 44);
             this.buttonNavQuarantine.TabIndex = 2;
             this.buttonNavQuarantine.TabStop = false;
@@ -264,7 +264,7 @@ namespace MSearch.UI
             this.buttonNavResults.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(198)))), ((int)(((byte)(204)))), ((int)(((byte)(214)))));
             this.buttonNavResults.Location = new System.Drawing.Point(0, 102);
             this.buttonNavResults.Name = "buttonNavResults";
-            this.buttonNavResults.Padding = new System.Windows.Forms.Padding(24, 0, 0, 0);
+            this.buttonNavResults.Padding = new System.Windows.Forms.Padding(20, 0, 0, 0);
             this.buttonNavResults.Size = new System.Drawing.Size(210, 44);
             this.buttonNavResults.TabIndex = 1;
             this.buttonNavResults.TabStop = false;
@@ -286,7 +286,7 @@ namespace MSearch.UI
             this.buttonNavScan.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(198)))), ((int)(((byte)(204)))), ((int)(((byte)(214)))));
             this.buttonNavScan.Location = new System.Drawing.Point(0, 58);
             this.buttonNavScan.Name = "buttonNavScan";
-            this.buttonNavScan.Padding = new System.Windows.Forms.Padding(24, 0, 0, 0);
+            this.buttonNavScan.Padding = new System.Windows.Forms.Padding(20, 0, 0, 0);
             this.buttonNavScan.Size = new System.Drawing.Size(210, 44);
             this.buttonNavScan.TabIndex = 0;
             this.buttonNavScan.TabStop = false;
@@ -298,7 +298,8 @@ namespace MSearch.UI
             // 
             // FormMain
             // 
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
             this.ClientSize = new System.Drawing.Size(1120, 720);
             this.Controls.Add(this.panelMain);

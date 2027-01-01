@@ -61,14 +61,10 @@ namespace MSearch.UI
             // Путь должен тянуться мышью: в Fill-режиме колонка не может стать
             // шире окна, поэтому полный путь было не увидеть.
             _colPath.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            _colPath.Width = 500;
-            _colPath.MinimumWidth = 300;
             _colPath.Resizable = DataGridViewTriState.True;
 
             // Примечание тоже должно читаться целиком — фиксированная ширина и перетаскивание.
             _colNote.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            _colNote.Width = 300;
-            _colNote.MinimumWidth = 120;
             _colNote.Resizable = DataGridViewTriState.True;
 
             dataGridResults.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None;
@@ -89,6 +85,26 @@ namespace MSearch.UI
             };
 
             dataGridResults.Leave += dataGridResults_Leave;
+            ApplyGridMetrics();
+        }
+
+        private void ApplyGridMetrics()
+        {
+            _colType.MinimumWidth = LogicalToDeviceUnits(160);
+            _colPath.MinimumWidth = LogicalToDeviceUnits(300);
+            _colPath.Width = LogicalToDeviceUnits(500);
+            _colClass.MinimumWidth = LogicalToDeviceUnits(130);
+            _colAction.MinimumWidth = LogicalToDeviceUnits(190);
+            _colNote.MinimumWidth = LogicalToDeviceUnits(120);
+            _colNote.Width = LogicalToDeviceUnits(300);
+            dataGridResults.ColumnHeadersHeight = LogicalToDeviceUnits(36);
+            dataGridResults.RowTemplate.Height = LogicalToDeviceUnits(30);
+        }
+
+        protected override void OnDpiChangedAfterParent(EventArgs e)
+        {
+            base.OnDpiChangedAfterParent(e);
+            ApplyGridMetrics();
         }
 
         private void dataGridResults_Leave(object sender, EventArgs e)
@@ -97,7 +113,7 @@ namespace MSearch.UI
             dataGridResults.CurrentCell = null;
         }
 
-        private static DataGridViewTextBoxColumn CreateColumn(string name, string property, float weight, int minimumWidth)
+        private DataGridViewTextBoxColumn CreateColumn(string name, string property, float weight, int minimumWidth)
         {
             return new DataGridViewTextBoxColumn
             {
@@ -105,7 +121,7 @@ namespace MSearch.UI
                 DataPropertyName = property,
                 ReadOnly = true,
                 FillWeight = weight,
-                MinimumWidth = minimumWidth,
+                MinimumWidth = LogicalToDeviceUnits(minimumWidth),
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
                 SortMode = DataGridViewColumnSortMode.NotSortable
             };
@@ -236,7 +252,16 @@ namespace MSearch.UI
             labelEmpty.Visible = true;
             dataGridResults.Visible = false;
             buttonReboot.Visible = false;
-            buttonOpenLog.Enabled = Logger.HasScanLog;
+            SetOpenLogEnabled(Logger.HasScanLog);
+        }
+
+        private void SetOpenLogEnabled(bool enabled)
+        {
+            buttonOpenLog.Enabled = enabled;
+            buttonOpenLog.Text = L(LaunchOptions.GetInstance.no_logs ? "_Results_LogDisabled" : "_Results_OpenLog");
+            buttonOpenLog.BackColor = enabled ? Theme.DisabledSurface : Theme.Background;
+            buttonOpenLog.ForeColor = enabled ? Theme.Text : Theme.DisabledText;
+            buttonOpenLog.FlatAppearance.MouseOverBackColor = enabled ? Color.Empty : Theme.Background;
         }
 
         public void ShowResults(ScanWorkflowResult result, ScanMode mode)
@@ -271,7 +296,7 @@ namespace MSearch.UI
             labelEmpty.Text = L("_NoThreats");
 
             UpdateSummary();
-            buttonOpenLog.Enabled = Logger.HasScanLog;
+            SetOpenLogEnabled(Logger.HasScanLog);
         }
 
         private void UpdateSummary()
@@ -419,7 +444,7 @@ namespace MSearch.UI
             if (_colAction != null) _colAction.HeaderText = L("_DataGridHeader_Action");
             if (_colNote != null) _colNote.HeaderText = L("_DataGridHeader_Note");
 
-            buttonOpenLog.Text = L("_Results_OpenLog");
+            SetOpenLogEnabled(Logger.HasScanLog);
             buttonLogsFolder.Text = L("_ShowFolderLogs");
             buttonQuarantine.Text = L("_OpenQuarantine");
             buttonReboot.Text = L("_Results_Reboot");

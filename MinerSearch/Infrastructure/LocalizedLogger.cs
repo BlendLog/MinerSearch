@@ -85,6 +85,11 @@ namespace MSearch
 
         }
 
+        internal static void LogScanCanceled()
+        {
+            Logger.WriteLog($"\t\t{Decode(L("_ScanCanceled"))}", ConsoleColor.Yellow);
+        }
+
         #endregion
 
         #region Errors

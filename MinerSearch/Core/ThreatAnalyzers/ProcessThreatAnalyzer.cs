@@ -388,7 +388,8 @@ namespace MSearch.Core.ThreatAnalyzers
                 }
             }
 
-            proc.IsProcessHollowed = ProcessManager.IsProcessHollowed(proc.ProcessId);
+            bool imageAccessDenied = proc.FileProcess.AnalysisResult != null && proc.FileProcess.AnalysisResult.IsAccessDenied;
+            proc.IsProcessHollowed = !proc.ImageUnavailable && !imageAccessDenied && ProcessManager.IsProcessHollowed(proc.ProcessId);
             if (proc.IsProcessHollowed)
             {
                 AppConfig.GetInstance.LL.LogCautionMessage("_ProcessInj3cti0n", $"PID: {proc.ProcessId}");

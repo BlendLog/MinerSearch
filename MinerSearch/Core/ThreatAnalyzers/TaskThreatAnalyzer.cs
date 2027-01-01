@@ -83,6 +83,20 @@ namespace MSearch.Core.ThreatAnalyzers
 
             AppConfig.GetInstance.LL.LogMessage("[#]", "_Scanning", $"{taskObj.Info.Name} | {taskObj.Info.Path} | {GetPrincipalLogText(taskObj.Info)}", ConsoleColor.White);
 
+            string actionPath = Environment.ExpandEnvironmentVariables((action.Path ?? string.Empty).Trim().Trim('"'));
+            if (!string.IsNullOrEmpty(actionPath) &&
+                MSData.GetInstance.IsKnownMaliciousPath(actionPath))
+            {
+                risk += 3;
+                taskObj.ActionDeleteTask = true;
+                taskObj.DetectionReasonRes = "_Malic1ousTask";
+
+                if (taskObj.LinkedFile != null)
+                {
+                    MarkFileForAction(taskObj.LinkedFile);
+                }
+            }
+
             if (taskObj.Info.Name.StartsWith(MSData.GetInstance.SysFileName[17], StringComparison.Ordinal))
             {
                 risk += 3;
@@ -851,13 +865,17 @@ namespace MSearch.Core.ThreatAnalyzers
 
             if (filePathFromTask.IndexOf(MSData.GetInstance.hostNames[MSKeys.Conhost], StringComparison.OrdinalIgnoreCase) >= 0 && args.IndexOf(conhostArgMarkers[0], StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                if (args.IndexOf(MSData.GetInstance.conhostPatterns["convert-from"], StringComparison.OrdinalIgnoreCase) >= 0 ||
+                bool hasStrongConhostPayload =
+                    args.IndexOf(MSData.GetInstance.conhostPatterns["convert-from"], StringComparison.OrdinalIgnoreCase) >= 0 ||
                     args.IndexOf(MSData.GetInstance.conhostPatterns["invoke-pattern"], StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    args.IndexOf(MSData.GetInstance.conhostPatterns["policy-bp"], StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    MSData.ContainsAnyMarker(args, conhostArgMarkers))
+                    args.IndexOf(MSData.GetInstance.conhostPatterns["policy-bp"], StringComparison.OrdinalIgnoreCase) >= 0;
+
+                if (hasStrongConhostPayload || MSData.ContainsAnyMarker(args, conhostArgMarkers))
                 {
-                    if (IsSystemPrincipal(taskObj.Info))
+                    if (IsSystemPrincipal(taskObj.Info) || hasStrongConhostPayload)
                     {
+                        risk += 3;
+
                         if (!LaunchOptions.GetInstance.ScanOnly)
                         {
                             taskObj.ActionDeleteTask = true;
