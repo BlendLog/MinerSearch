@@ -20,6 +20,8 @@ namespace MSearch.UI
         private ScanStatistics _statistics;
         private bool _canceled;
         private ScanMode? _scanMode;
+        private int _summaryGap;
+        private float _summaryMinHeight;
 
         private DataGridViewTextBoxColumn _colType;
         private DataGridViewTextBoxColumn _colPath;
@@ -31,6 +33,10 @@ namespace MSearch.UI
         {
             InitializeComponent();
             ConfigureGrid();
+
+            _summaryGap = Math.Max(LogicalToDeviceUnits(4), labelDetails.Location.Y - labelSummary.Bottom);
+            _summaryMinHeight = rootLayout.RowStyles[1].Height;
+            panelSummary.Resize += delegate { UpdateSummaryLayout(); };
 
             if (!IsInDesignMode)
             {
@@ -105,6 +111,24 @@ namespace MSearch.UI
         {
             base.OnDpiChangedAfterParent(e);
             ApplyGridMetrics();
+            UpdateSummaryLayout();
+        }
+
+        private void UpdateSummaryLayout()
+        {
+            int width = panelSummary.ClientSize.Width;
+            if (width <= 0)
+                return;
+
+            labelSummary.MaximumSize = new Size(width, 0);
+            labelDetails.Location = new Point(0, labelSummary.Bottom + _summaryGap);
+
+            int bottomMargin = LogicalToDeviceUnits(8);
+            float needed = labelDetails.Bottom + bottomMargin;
+            float minHeight = _summaryMinHeight > 0 ? _summaryMinHeight : LogicalToDeviceUnits(76);
+            float height = Math.Max(minHeight, needed);
+            if (Math.Abs(rootLayout.RowStyles[1].Height - height) > 0.5f)
+                rootLayout.RowStyles[1].Height = height;
         }
 
         private void dataGridResults_Leave(object sender, EventArgs e)
@@ -253,6 +277,7 @@ namespace MSearch.UI
             dataGridResults.Visible = false;
             buttonReboot.Visible = false;
             SetOpenLogEnabled(Logger.HasScanLog);
+            UpdateSummaryLayout();
         }
 
         private void SetOpenLogEnabled(bool enabled)
@@ -264,8 +289,11 @@ namespace MSearch.UI
             buttonOpenLog.FlatAppearance.MouseOverBackColor = enabled ? Color.Empty : Theme.Background;
         }
 
-        public void ShowResults(ScanWorkflowResult result, ScanMode mode)
+        private DonateCtaOutcome _donateOutcome;
+
+        public void ShowResults(ScanWorkflowResult result, ScanMode mode, DonateCtaOutcome donateOutcome = DonateCtaOutcome.NoFindings)
         {
+            _donateOutcome = donateOutcome;
             if (result == null || result.Statistics == null)
                 return;
 
@@ -314,6 +342,11 @@ namespace MSearch.UI
                 labelSummary.Text = L("_ScanOnlyMode");
                 labelSummary.ForeColor = Theme.Text;
             }
+            else if (_donateOutcome == DonateCtaOutcome.RepeatedHash)
+            {
+                labelSummary.Text = L("_RepeatFindingsRecommendation");
+                labelSummary.ForeColor = Theme.Warning;
+            }
             else if (stats.Found > 0)
             {
                 if (stats.Neutralized == stats.Found)
@@ -358,6 +391,7 @@ namespace MSearch.UI
 
             buttonReboot.Visible = !_canceled && !LaunchOptions.GetInstance.ScanOnly
                 && (notNeutralized > 0 || stats.RebootPending > 0);
+            UpdateSummaryLayout();
         }
 
         private void OpenLogFile()
@@ -453,6 +487,7 @@ namespace MSearch.UI
             {
                 labelSummary.Text = L("_Results_Empty");
                 labelEmpty.Text = L("_Results_EmptyHint");
+                UpdateSummaryLayout();
             }
             else
             {

@@ -61,6 +61,8 @@ namespace MSearch.UI
 
         private bool _reviewActive;
         private ManualResetEventSlim _reviewGate;
+        private bool _donateCtaActive;
+        private bool _donateOpenedManually;
 
         private readonly object _countersLock = new object();
         private bool _countersScheduled;
@@ -123,6 +125,7 @@ namespace MSearch.UI
             _resultsPage.RefreshRowColors();
             _scanPage.ApplyTheme();
             _threatReviewPage.RefreshRowColors();
+            ApplyDonateCta(_donateCtaActive);
         }
 
         /// <summary>
@@ -207,7 +210,16 @@ namespace MSearch.UI
 
         private void buttonDonateSidebar_Click(object sender, EventArgs e)
         {
-            Utils.OpenUrlInBrowser("https://blendlog.github.io/donate.html");
+            _donateOpenedManually = true;
+            Utils.OpenUrlInBrowser(DonateCtaPolicy.DonateUrl);
+        }
+
+        private void ApplyDonateCta(bool active)
+        {
+            _donateCtaActive = active;
+            buttonDonateSidebar.BackColor = active ? Theme.DonateAccent : Theme.Accent;
+            buttonDonateSidebar.ForeColor = Color.White;
+            buttonDonateSidebar.FlatAppearance.MouseOverBackColor = active ? Theme.DonateAccentHover : Theme.AccentHover;
         }
 
         private void buttonClose_Click(object sender, EventArgs e)
@@ -441,6 +453,7 @@ namespace MSearch.UI
             _scanning = true;
             _cts = new CancellationTokenSource();
             CancellationToken token = _cts.Token;
+            ApplyDonateCta(false);
 
             ShowPage("scan");
             _scanPage.SetScanning(true);
@@ -464,7 +477,9 @@ namespace MSearch.UI
                     return workflow.Run(token);
                 });
 
-                _resultsPage.ShowResults(result, request.Mode);
+                DonateCtaOutcome donateOutcome = DonateCtaPolicy.Evaluate(result.Results);
+                ApplyDonateCta(donateOutcome == DonateCtaOutcome.Show);
+                _resultsPage.ShowResults(result, request.Mode, donateOutcome);
                 ShowPage("results");
                 PromptStatistics(result.Statistics);
             }
@@ -724,6 +739,14 @@ namespace MSearch.UI
 
             if (_activePageKey == "quarantine")
                 RefreshQuarantine();
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            base.OnFormClosed(e);
+
+            if (_donateCtaActive && !_donateOpenedManually)
+                Utils.OpenUrlInBrowser(DonateCtaPolicy.DonateUrl);
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)

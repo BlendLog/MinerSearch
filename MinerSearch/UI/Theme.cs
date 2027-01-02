@@ -91,6 +91,8 @@ namespace MSearch.UI
         public static Color DisabledText => Hint.Current;
         public static readonly Color Accent = Color.FromArgb(45, 108, 223);
         public static readonly Color AccentHover = Color.FromArgb(36, 92, 194);
+        public static readonly Color DonateAccent = Color.FromArgb(211, 84, 0);
+        public static readonly Color DonateAccentHover = Color.FromArgb(176, 70, 0);
         public static Color Success => Positive.Current;
         public static Color Warning => Caution.Current;
         public static Color Danger => Error.Current;

@@ -363,6 +363,7 @@ namespace MSearch
 
             ScanWorkflow workflow = new ScanWorkflow(infrastructure, null, new ConsoleScanInteraction());
             ScanWorkflowResult workflowResult = workflow.Run(CancellationToken.None);
+            DonateCtaPolicy.Evaluate(workflowResult.Results);
             ScanStatistics scanStats = workflowResult.Statistics;
 
             Utils.SwitchMouseSelection(true);

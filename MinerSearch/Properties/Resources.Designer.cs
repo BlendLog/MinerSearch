@@ -2167,6 +2167,24 @@ namespace MSearch.Properties {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на Detections persist after a repeated scan. Restart your PC and scan again. If the issue is not resolved, use Safe Mode.
+        /// </summary>
+        internal static string _RepeatFindingsRecommendation_EN {
+            get {
+                return ResourceManager.GetString("_RepeatFindingsRecommendation_EN", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Обнаружения сохраняются после повторного сканирования. Перезагрузите ПК и проверьте снова. Если проблема не решена, используйте безопасный режим.
+        /// </summary>
+        internal static string _RepeatFindingsRecommendation_RU {
+            get {
+                return ResourceManager.GetString("_RepeatFindingsRecommendation_RU", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на Not all threats found have been neutralized. Restart your computer and run the check again..
         /// </summary>
         internal static string _FinishNotAllThreatsNeutralized_EN {

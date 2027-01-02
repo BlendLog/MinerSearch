@@ -283,6 +283,12 @@ Before proceeding, you must read the license agreement (eula.rtf or a copy of it
   <data name="_DataGridHeader_OriginalPath_RU" xml:space="preserve">
     <value>Исходный путь</value>
   </data>
+  <data name="_RepeatFindingsRecommendation_EN" xml:space="preserve">
+    <value>Detections persist after a repeated scan. Restart your PC and scan again. If the issue is not resolved, use Safe Mode</value>
+  </data>
+  <data name="_RepeatFindingsRecommendation_RU" xml:space="preserve">
+    <value>Обнаружения сохраняются после повторного сканирования. Перезагрузите ПК и проверьте снова. Если проблема не решена, используйте безопасный режим</value>
+  </data>
   <data name="_FinishAllThreatsNeutralized_EN" xml:space="preserve">
     <value>All found threats have been neutralized!</value>
   </data>
