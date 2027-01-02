@@ -1,3 +1,4 @@
+using DBase;
 using MSearch.Core.Managers;
 using MSearch.Core.ThreatDecisions;
 using MSearch.Core.ThreatObjects;
@@ -6,6 +7,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.ServiceProcess;
 using System.Threading;
 using Win32Wrapper;
 
@@ -47,7 +49,7 @@ namespace MSearch.Core.ThreatHandlers
             if (phase == CleanupPhase.Finalize)
             {
                 if (fileThreat.ShouldMoveFileToQuarantine)
-                    return HandleMoveToQuarantine(path, decision);
+                    return HandleMoveToQuarantine(path, decision, token);
 
                 if (fileThreat.ShouldDeleteFile)
                     return HandleDeleteFile(path, decision);
@@ -87,7 +89,7 @@ namespace MSearch.Core.ThreatHandlers
             return true;
         }
 
-        private ApplyResult HandleMoveToQuarantine(string path, ThreatDecision decision)
+        private ApplyResult HandleMoveToQuarantine(string path, ThreatDecision decision, CancellationToken token)
         {
             if (!File.Exists(path))
             {
@@ -106,6 +108,8 @@ namespace MSearch.Core.ThreatHandlers
                     decision.ActionType = ScanActionType.Quarantine;
                     return ApplyResult.Success;
                 }
+
+                StopServicesHoldingFile(path, token);
 
                 UnlockObjectClass.ResetObjectACL(new FileInfo(path).DirectoryName);
                 Native.SetFileAttributes(path, FileAttributes.Normal);
@@ -144,6 +148,82 @@ namespace MSearch.Core.ThreatHandlers
                 decision.ActionType = ScanActionType.Error;
                 AppConfig.GetInstance.LL.LogErrorMessage("_ErrorCannotRemove", ex, path, "_ObjectType_File");
                 return ApplyResult.Error;
+            }
+        }
+
+        private static void StopServicesHoldingFile(string path, CancellationToken token)
+        {
+            string normalizedPath = MSData.NormalizeKnownPath(path);
+            if (string.IsNullOrEmpty(normalizedPath))
+                return;
+
+            foreach (string serviceName in ServiceHelper.GetAllServiceNamesFromRegistry())
+            {
+                if (token.IsCancellationRequested)
+                {
+                    token.ThrowIfCancellationRequested();
+                }
+
+                string image = ServiceHelper.GetImagePathFromRegistryDirect(serviceName);
+                if (string.IsNullOrEmpty(image))
+                    continue;
+
+                string executable = FileSystemManager.ExtractExecutableFromCommand(image);
+                if (string.IsNullOrEmpty(executable))
+                    continue;
+
+                if (!string.Equals(MSData.NormalizeKnownPath(executable), normalizedPath, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                StopServiceIfRunning(serviceName, normalizedPath, token);
+            }
+        }
+
+        private static void StopServiceIfRunning(string serviceName, string filePath, CancellationToken token)
+        {
+            try
+            {
+                using (ServiceController service = new ServiceController(serviceName))
+                {
+                    if (service.Status != ServiceControllerStatus.Running &&
+                        service.Status != ServiceControllerStatus.StartPending &&
+                        service.Status != ServiceControllerStatus.ContinuePending)
+                    {
+                        return;
+                    }
+
+                    service.Stop();
+
+                    Stopwatch wait = Stopwatch.StartNew();
+                    while (wait.ElapsedMilliseconds < 30000)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        service.Refresh();
+
+                        bool held = false;
+                        try
+                        {
+                            held = ProcessManager.GetProcessIdByFilePath(filePath) != 0;
+                        }
+                        catch { }
+
+                        if (service.Status == ServiceControllerStatus.Stopped && (!held || !File.Exists(filePath)))
+                        {
+                            AppConfig.GetInstance.LL.LogSuccessMessage("_ServiceStopped", serviceName);
+                            return;
+                        }
+
+                        token.WaitHandle.WaitOne(200);
+                    }
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                AppConfig.GetInstance.LL.LogWarnMessage("_ErrorCannotProceed", $"{serviceName}: {ex.Message}");
             }
         }
 
